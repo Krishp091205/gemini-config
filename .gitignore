@@ -9,7 +9,11 @@ installation_id
 # Chat logs / personal data
 history/
 **/conversations/
+**/brain/
+**/implicit/
 tmp/
+
+
 
 # Build artifacts & huge binaries
 node_modules/
@@ -18,3 +22,7 @@ crashes/
 # OS junk
 Thumbs.db
 Desktop.ini
+
+# Python cache
+__pycache__/
+
