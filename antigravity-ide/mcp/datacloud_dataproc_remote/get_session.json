@@ -1,0 +1,1 @@
+{"name":"get_session","description":"Get a Dataproc session in a Google Cloud project","parameters":{"description":"A request to get the resource representation for a session.","properties":{"name":{"description":"Required. The name of the session to retrieve.","type":"string"}},"required":["name"],"type":"object"}}

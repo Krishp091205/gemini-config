@@ -1,0 +1,1425 @@
+"""
+KOOKIE AI Router — Unified Multi-Provider AI Integration
+
+Supports:
+- Google Gemini
+- OpenAI
+- Anthropic Claude
+- DeepSeek
+- Qwen
+- OpenRouter
+- Ollama (local)
+- Groq (FREE tier)
+- Hugging Face (FREE tier)
+- Cohere (FREE tier)
+- Together AI (FREE tier)
+- Mistral AI (FREE tier)
+- Cloudflare Workers AI (FREE tier)
+- xAI Grok (FREE tier)
+- Fireworks AI (FREE tier)
+
+Provider routing preferences:
+  General reasoning/coding        → Gemini / OpenAI
+  Large codebase analysis         → Claude
+  Coding/debugging                → DeepSeek / Qwen / Gemini
+  Fast inference                  → Groq
+  Open source models              → Hugging Face / Together AI
+  AWS/cloud development           → Amazon Q (when configured)
+  Model/provider fallback         → OpenRouter
+  Private/local tasks             → Ollama
+"""
+
+import os
+import json
+import time
+import logging
+from pathlib import Path
+
+# Configure logging
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
+logger = logging.getLogger("kookie-ai")
+
+# ============================================================
+# Environment Configuration
+# ============================================================
+
+class Config:
+    """Configuration management for AI providers."""
+
+    def __init__(self):
+        self.omniroute_url = os.getenv("OMNIROUTE_URL", "http://localhost:20128/v1")
+        self.omniroute_api_key = os.getenv("OMNIROUTE_API_KEY")
+        self.omniroute_base_url = os.getenv("OMNIROUTE_BASE_URL", "http://localhost:20128")
+        self.omniroute_cli_token = os.getenv("OMNIROUTE_CLI_TOKEN")
+
+        # Gemini
+        self.gemini_api_key = os.getenv("GEMINI_API_KEY")
+        self.gemini_model = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
+
+        # OpenAI
+        self.openai_api_key = os.getenv("OPENAI_API_KEY")
+        self.openai_model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+
+        # Anthropic Claude
+        self.anthropic_api_key = os.getenv("ANTHROPIC_API_KEY")
+        self.claude_model = os.getenv("CLAUDE_MODEL", "claude-sonnet-4-20250514")
+
+        # DeepSeek
+        self.deepseek_api_key = os.getenv("DEEPSEEK_API_KEY")
+        self.deepseek_model = os.getenv("DEEPSEEK_MODEL", "deepseek-coder-v2")
+
+        # Qwen
+        self.qwen_api_key = os.getenv("QWEN_API_KEY")
+        self.qwen_model = os.getenv("QWEN_MODEL", "qwen-coder")
+
+        # OpenRouter
+        self.openrouter_api_key = os.getenv("OPENROUTER_API_KEY")
+        self.openrouter_model = os.getenv("OPENROUTER_MODEL", "auto")
+
+        # Ollama (local)
+        self.ollama_host = os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434")
+        self.ollama_model = os.getenv("OLLAMA_MODEL", "llama3.2")
+
+        # ============================================================
+        # FREE AI PLATFORMS
+        # ============================================================
+
+        # Groq (FREE tier - fast inference)
+        self.groq_api_key = os.getenv("GROQ_API_KEY")
+        self.groq_model = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+
+        # Hugging Face (FREE tier)
+        self.huggingface_api_key = os.getenv("HUGGINGFACE_API_KEY")
+        self.huggingface_model = os.getenv("HUGGINGFACE_MODEL", "meta-llama/Llama-3.3-70B-Instruct")
+
+        # Cohere (FREE tier)
+        self.cohere_api_key = os.getenv("COHERE_API_KEY")
+        self.cohere_model = os.getenv("COHERE_MODEL", "command-r")
+
+        # Together AI (FREE tier)
+        self.together_api_key = os.getenv("TOGETHER_API_KEY")
+        self.together_model = os.getenv("TOGETHER_MODEL", "meta-llama/Llama-3-70b-chat-hf")
+
+        # Mistral AI (FREE tier)
+        self.mistral_api_key = os.getenv("MISTRAL_API_KEY")
+        self.mistral_model = os.getenv("MISTRAL_MODEL", "mistral-large-latest")
+
+        # Cloudflare Workers AI (FREE tier)
+        self.cloudflare_api_key = os.getenv("CLOUDFLARE_API_KEY")
+        self.cloudflare_account_id = os.getenv("CLOUDFLARE_ACCOUNT_ID")
+        self.cloudflare_model = os.getenv("CLOUDFLARE_MODEL", "@cf/meta/llama-3.3-70b-instruct-fp16")
+
+        # xAI Grok (FREE tier)
+        self.xai_api_key = os.getenv("XAI_API_KEY")
+        self.xai_model = os.getenv("XAI_MODEL", "grok-2")
+
+        # Fireworks AI (FREE tier)
+        self.fireworks_api_key = os.getenv("FIREWORKS_API_KEY")
+        self.fireworks_model = os.getenv("FIREWORKS_MODEL", "accounts/fireworks/models/llama-v3p3-70b-instruct")
+
+        # ============================================================
+        # MCP (MODEL COMMUNICATION PROTOCOL) INTEGRATION
+        # ============================================================
+
+        self.default_provider = os.getenv("DEFAULT_PROVIDER", "omniroute").lower()
+
+        # Provider availability tracking
+        self.provider_status = {}
+
+        self._detect_available_providers()
+
+    def _detect_available_providers(self):
+        """Detect which providers are configured and available."""
+        # Check OmniRoute
+        if self.omniroute_api_key:
+            self.provider_status["omniroute"] = {
+                "configured": True,
+                "available": self._test_omniroute(),
+                "url": self.omniroute_url,
+            }
+        else:
+            self.provider_status["omniroute"] = {
+                "configured": False,
+                "available": False,
+                "url": self.omniroute_url,
+            }
+
+        # Check Gemini
+        if self.gemini_api_key:
+            self.provider_status["gemini"] = {
+                "configured": True,
+                "available": True,
+                "model": self.gemini_model,
+                "url": "https://generativelanguage.googleapis.com",
+            }
+        else:
+            self.provider_status["gemini"] = {
+                "configured": False,
+                "available": False,
+                "model": self.gemini_model,
+            }
+
+        # Check OpenAI
+        if self.openai_api_key:
+            self.provider_status["openai"] = {
+                "configured": True,
+                "available": True,
+                "model": self.openai_model,
+            }
+        else:
+            self.provider_status["openai"] = {
+                "configured": False,
+                "available": False,
+                "model": self.openai_model,
+            }
+
+        # Check Anthropic Claude
+        if self.anthropic_api_key:
+            self.provider_status["claude"] = {
+                "configured": True,
+                "available": True,
+                "model": self.claude_model,
+            }
+        else:
+            self.provider_status["claude"] = {
+                "configured": False,
+                "available": False,
+                "model": self.claude_model,
+            }
+
+        # Check DeepSeek
+        if self.deepseek_api_key:
+            self.provider_status["deepseek"] = {
+                "configured": True,
+                "available": True,
+                "model": self.deepseek_model,
+            }
+        else:
+            self.provider_status["deepseek"] = {
+                "configured": False,
+                "available": False,
+                "model": self.deepseek_model,
+            }
+
+        # Check Qwen
+        if self.qwen_api_key:
+            self.provider_status["qwen"] = {
+                "configured": True,
+                "available": True,
+                "model": self.qwen_model,
+            }
+        else:
+            self.provider_status["qwen"] = {
+                "configured": False,
+                "available": False,
+                "model": self.qwen_model,
+            }
+
+        # Check Ollama (local, no API key needed)
+        self.provider_status["ollama"] = {
+            "configured": True,
+            "available": self._test_ollama(),
+            "model": self.ollama_model,
+            "host": self.ollama_host,
+        }
+
+        # ============================================================
+        # FREE AI PLATFORMS STATUS
+        # ============================================================
+
+        # Check Groq
+        if self.groq_api_key:
+            self.provider_status["groq"] = {
+                "configured": True,
+                "available": True,
+                "model": self.groq_model,
+                "tier": "FREE",
+                "rate_limit": "30 req/min, 131K tokens/min",
+            }
+        else:
+            self.provider_status["groq"] = {
+                "configured": False,
+                "available": False,
+                "model": self.groq_model,
+                "tier": "FREE",
+            }
+
+        # Check Hugging Face
+        if self.huggingface_api_key:
+            self.provider_status["huggingface"] = {
+                "configured": True,
+                "available": True,
+                "model": self.huggingface_model,
+                "tier": "FREE",
+                "rate_limit": "Rate limited but free",
+            }
+        else:
+            self.provider_status["huggingface"] = {
+                "configured": False,
+                "available": False,
+                "model": self.huggingface_model,
+                "tier": "FREE",
+            }
+
+        # Check Cohere
+        if self.cohere_api_key:
+            self.provider_status["cohere"] = {
+                "configured": True,
+                "available": True,
+                "model": self.cohere_model,
+                "tier": "FREE",
+                "rate_limit": "100 calls/min",
+            }
+        else:
+            self.provider_status["cohere"] = {
+                "configured": False,
+                "available": False,
+                "model": self.cohere_model,
+                "tier": "FREE",
+            }
+
+        # Check Together AI
+        if self.together_api_key:
+            self.provider_status["together"] = {
+                "configured": True,
+                "available": True,
+                "model": self.together_model,
+                "tier": "FREE",
+                "credits": "$25 free credits",
+            }
+        else:
+            self.provider_status["together"] = {
+                "configured": False,
+                "available": False,
+                "model": self.together_model,
+                "tier": "FREE",
+            }
+
+        # Check Mistral AI
+        if self.mistral_api_key:
+            self.provider_status["mistral"] = {
+                "configured": True,
+                "available": True,
+                "model": self.mistral_model,
+                "tier": "FREE",
+                "rate_limit": "Rate limited",
+            }
+        else:
+            self.provider_status["mistral"] = {
+                "configured": False,
+                "available": False,
+                "model": self.mistral_model,
+                "tier": "FREE",
+            }
+
+        # Check Cloudflare Workers AI
+        if self.cloudflare_api_key and self.cloudflare_account_id:
+            self.provider_status["cloudflare"] = {
+                "configured": True,
+                "available": True,
+                "model": self.cloudflare_model,
+                "tier": "FREE",
+                "rate_limit": "10K neurons/day",
+            }
+        else:
+            self.provider_status["cloudflare"] = {
+                "configured": False,
+                "available": False,
+                "model": self.cloudflare_model,
+                "tier": "FREE",
+            }
+
+        # Check xAI Grok
+        if self.xai_api_key:
+            self.provider_status["xai"] = {
+                "configured": True,
+                "available": True,
+                "model": self.xai_model,
+                "tier": "FREE",
+                "rate_limit": "Limited requests",
+            }
+        else:
+            self.provider_status["xai"] = {
+                "configured": False,
+                "available": False,
+                "model": self.xai_model,
+                "tier": "FREE",
+            }
+
+        # Check Fireworks AI
+        if self.fireworks_api_key:
+            self.provider_status["fireworks"] = {
+                "configured": True,
+                "available": True,
+                "model": self.fireworks_model,
+                "tier": "FREE",
+                "credits": "Free tier available",
+            }
+        else:
+            self.provider_status["fireworks"] = {
+                "configured": False,
+                "available": False,
+                "model": self.fireworks_model,
+                "tier": "FREE",
+            }
+
+        logger.info(f"Provider status: {json.dumps(self.provider_status, indent=2)}")
+
+    def _test_omniroute(self) -> bool:
+        """Test OmniRoute connectivity."""
+        try:
+            import urllib.request
+            req = urllib.request.Request(
+                f"{self.omniroute_base_url}/v1/models",
+                headers={"Authorization": f"Bearer {self.omniroute_api_key}"}
+            )
+            urllib.request.urlopen(req, timeout=5)
+            return True
+        except Exception:
+            return False
+
+    def _test_ollama(self) -> bool:
+        """Test Ollama local availability."""
+        try:
+            import urllib.request
+            req = urllib.request.Request(f"{self.ollama_host}/api/tags")
+            urllib.request.urlopen(req, timeout=3)
+            return True
+        except Exception:
+            return False
+
+
+# ============================================================
+# Provider Classes
+# ============================================================
+
+class ProviderBase:
+    """Base class for all AI providers."""
+
+    def __init__(self, name: str, config: Config):
+        self.name = name
+        self.config = config
+        self.available = config.provider_status.get(name, {}).get("available", False)
+
+    def send(self, prompt: str) -> str:
+        """Send a prompt and return the response text."""
+        raise NotImplementedError
+
+    def is_available(self) -> bool:
+        """Check if this provider is available."""
+        return self.available
+
+
+class GeminiProvider(ProviderBase):
+    """Google Gemini provider."""
+
+    def __init__(self, config: Config):
+        super().__init__("gemini", config)
+        try:
+            from google import genai
+            self.client = genai.Client(api_key=config.gemini_api_key)
+            self.model = config.gemini_model
+            self.available = True
+            logger.info("Gemini provider initialized")
+        except ImportError:
+            logger.warning("google-generativeai not installed")
+        except Exception as e:
+            logger.error(f"Failed to initialize Gemini: {e}")
+
+    def send(self, prompt: str) -> str:
+        if not self.available:
+            raise RuntimeError("Gemini provider not available")
+        try:
+            response = self.client.models.generate_content(
+                model=self.model,
+                contents=prompt
+            )
+            return response.text
+        except Exception as e:
+            logger.error(f"Gemini error: {e}")
+            raise
+
+
+class OpenAIProvider(ProviderBase):
+    """OpenAI provider."""
+
+    def __init__(self, config: Config):
+        super().__init__("openai", config)
+        try:
+            from openai import OpenAI
+            self.client = OpenAI(api_key=config.openai_api_key)
+            self.model = config.openai_model
+            self.available = True
+            logger.info("OpenAI provider initialized")
+        except ImportError:
+            logger.warning("openai not installed")
+        except Exception as e:
+            logger.error(f"Failed to initialize OpenAI: {e}")
+
+    def send(self, prompt: str) -> str:
+        if not self.available:
+            raise RuntimeError("OpenAI provider not available")
+        try:
+            response = self.client.responses.create(
+                model=self.model,
+                input=prompt
+            )
+            return response.output_text
+        except Exception as e:
+            logger.error(f"OpenAI error: {e}")
+            raise
+
+
+class ClaudeProvider(ProviderBase):
+    """Anthropic Claude provider."""
+
+    def __init__(self, config: Config):
+        super().__init__("claude", config)
+        try:
+            from anthropic import Anthropic
+            self.client = Anthropic(api_key=config.anthropic_api_key)
+            self.model = config.claude_model
+            self.available = True
+            logger.info("Claude provider initialized")
+        except ImportError:
+            logger.warning("anthropic not installed")
+        except Exception as e:
+            logger.error(f"Failed to initialize Claude: {e}")
+
+    def send(self, prompt: str) -> str:
+        if not self.available:
+            raise RuntimeError("Claude provider not available")
+        try:
+            response = self.client.messages.create(
+                model=self.model,
+                max_tokens=2048,
+                messages=[{"role": "user", "content": prompt}]
+            )
+            return response.content[0].text
+        except Exception as e:
+            logger.error(f"Claude error: {e}")
+            raise
+
+
+class DeepSeekProvider(ProviderBase):
+    """DeepSeek provider."""
+
+    def __init__(self, config: Config):
+        super().__init__("deepseek", config)
+        try:
+            import requests
+            self.base_url = "https://api.deepseek.com/v1"
+            self.client = requests.Session()
+            self.client.headers.update({
+                "Authorization": f"Bearer {config.deepseek_api_key}",
+                "Content-Type": "application/json",
+            })
+            self.model = config.deepseek_model
+            self.available = True
+            logger.info("DeepSeek provider initialized")
+        except ImportError:
+            logger.warning("requests not installed, installing...")
+            os.system("pip install requests")
+        except Exception as e:
+            logger.error(f"Failed to initialize DeepSeek: {e}")
+
+    def send(self, prompt: str) -> str:
+        if not self.available:
+            raise RuntimeError("DeepSeek provider not available")
+        try:
+            import requests
+            response = self.client.post(
+                f"{self.base_url}/chat/completions",
+                json={
+                    "model": self.model,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": 0.7,
+                },
+                timeout=30
+            )
+            response.raise_for_status()
+            data = response.json()
+            return data["choices"][0]["message"]["content"]
+        except Exception as e:
+            logger.error(f"DeepSeek error: {e}")
+            raise
+
+
+class QwenProvider(ProviderBase):
+    """Qwen provider."""
+
+    def __init__(self, config: Config):
+        super().__init__("qwen", config)
+        try:
+            import requests
+            self.base_url = "https://dashscope.aliyuncs.com/api/v1"
+            self.client = requests.Session()
+            self.client.headers.update({
+                "Authorization": f"Bearer {config.qwen_api_key}",
+                "Content-Type": "application/json",
+            })
+            self.model = config.qwen_model
+            self.available = True
+            logger.info("Qwen provider initialized")
+        except ImportError:
+            logger.warning("requests not installed, installing...")
+            os.system("pip install requests")
+        except Exception as e:
+            logger.error(f"Failed to initialize Qwen: {e}")
+
+    def send(self, prompt: str) -> str:
+        if not self.available:
+            raise RuntimeError("Qwen provider not available")
+        try:
+            import requests
+            response = self.client.post(
+                f"{self.base_url}/models/{self.model}:generate",
+                json={
+                    "input": {"messages": [{"role": "user", "content": prompt}]},
+                },
+                timeout=30
+            )
+            response.raise_for_status()
+            data = response.json()
+            return data.get("output", {}).get("text", str(data))
+        except Exception as e:
+            logger.error(f"Qwen error: {e}")
+            raise
+
+
+class OpenRouterProvider(ProviderBase):
+    """OpenRouter provider - fallback/multi-provider routing."""
+
+    def __init__(self, config: Config):
+        super().__init__("openrouter", config)
+        try:
+            import requests
+            self.base_url = config.omniroute_base_url or "https://openrouter.ai/api/v1"
+            self.client = requests.Session()
+            self.client.headers.update({
+                "Authorization": f"Bearer {config.openrouter_api_key}",
+                "Content-Type": "application/json",
+            })
+            self.model = config.openrouter_model
+            self.available = True
+            logger.info("OpenRouter provider initialized")
+        except ImportError:
+            logger.warning("requests not installed, installing...")
+            os.system("pip install requests")
+        except Exception as e:
+            logger.error(f"Failed to initialize OpenRouter: {e}")
+
+    def send(self, prompt: str) -> str:
+        if not self.available:
+            raise RuntimeError("OpenRouter provider not available")
+        try:
+            import requests
+            url = f"{self.config.omniroute_base_url}/v1/chat/completions"
+            headers = {
+                "Authorization": f"Bearer {self.config.omniroute_api_key}",
+                "Content-Type": "application/json",
+            }
+            payload = {
+                "model": self.model,
+                "messages": [{"role": "user", "content": prompt}],
+                "temperature": 0.7,
+            }
+            response = self.client.post(url, headers=headers, json=payload, timeout=30)
+            response.raise_for_status()
+            data = response.json()
+            return data["choices"][0]["message"]["content"]
+        except Exception as e:
+            logger.error(f"OpenRouter error: {e}")
+            raise
+
+
+class OllamaProvider(ProviderBase):
+    """Local Ollama provider."""
+
+    def __init__(self, config: Config):
+        super().__init__("ollama", config)
+        try:
+            import requests
+            self.base_url = config.ollama_host
+            self.client = requests.Session()
+            self.model = config.ollama_model
+            self.available = self.config.provider_status.get("ollama", {}).get("available", False)
+            logger.info("Ollama provider initialized")
+        except ImportError:
+            logger.warning("requests not installed, installing...")
+            os.system("pip install requests")
+        except Exception as e:
+            logger.error(f"Failed to initialize Ollama: {e}")
+
+    def send(self, prompt: str) -> str:
+        if not self.available:
+            raise RuntimeError("Ollama provider not available")
+        try:
+            import requests
+            response = self.client.post(
+                f"{self.base_url}/api/chat",
+                json={
+                    "model": self.model,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "stream": False,
+                },
+                timeout=60
+            )
+            response.raise_for_status()
+            data = response.json()
+            return data.get("message", {}).get("content", str(data))
+        except Exception as e:
+            logger.error(f"Ollama error: {e}")
+            raise
+
+
+# ============================================================
+# FREE AI PLATFORM PROVIDERS
+# ============================================================
+
+class GroqProvider(ProviderBase):
+    """Groq provider - FREE tier with ultra-fast inference."""
+
+    def __init__(self, config: Config):
+        super().__init__("groq", config)
+        try:
+            import requests
+            self.base_url = "https://api.groq.com/openai/v1"
+            self.client = requests.Session()
+            self.client.headers.update({
+                "Authorization": f"Bearer {config.groq_api_key}",
+                "Content-Type": "application/json",
+            })
+            self.model = config.groq_model
+            self.available = True
+            logger.info("Groq provider initialized (FREE tier)")
+        except Exception as e:
+            logger.error(f"Failed to initialize Groq: {e}")
+
+    def send(self, prompt: str) -> str:
+        if not self.available:
+            raise RuntimeError("Groq provider not available")
+        try:
+            response = self.client.post(
+                f"{self.base_url}/chat/completions",
+                json={
+                    "model": self.model,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": 0.7,
+                    "max_tokens": 4096,
+                },
+                timeout=30
+            )
+            response.raise_for_status()
+            data = response.json()
+            return data["choices"][0]["message"]["content"]
+        except Exception as e:
+            logger.error(f"Groq error: {e}")
+            raise
+
+
+class HuggingFaceProvider(ProviderBase):
+    """Hugging Face Inference API provider - FREE tier."""
+
+    def __init__(self, config: Config):
+        super().__init__("huggingface", config)
+        try:
+            import requests
+            self.base_url = "https://api-inference.huggingface.co/models"
+            self.client = requests.Session()
+            self.client.headers.update({
+                "Authorization": f"Bearer {config.huggingface_api_key}",
+                "Content-Type": "application/json",
+            })
+            self.model = config.huggingface_model
+            self.available = True
+            logger.info("Hugging Face provider initialized (FREE tier)")
+        except Exception as e:
+            logger.error(f"Failed to initialize Hugging Face: {e}")
+
+    def send(self, prompt: str) -> str:
+        if not self.available:
+            raise RuntimeError("Hugging Face provider not available")
+        try:
+            response = self.client.post(
+                f"{self.base_url}/{self.model}",
+                json={
+                    "inputs": prompt,
+                    "parameters": {
+                        "max_new_tokens": 4096,
+                        "temperature": 0.7,
+                        "return_full_text": False,
+                    }
+                },
+                timeout=60
+            )
+            response.raise_for_status()
+            data = response.json()
+            if isinstance(data, list) and len(data) > 0:
+                return data[0].get("generated_text", str(data))
+            return str(data)
+        except Exception as e:
+            logger.error(f"Hugging Face error: {e}")
+            raise
+
+
+class CohereProvider(ProviderBase):
+    """Cohere provider - FREE tier."""
+
+    def __init__(self, config: Config):
+        super().__init__("cohere", config)
+        try:
+            import requests
+            self.base_url = "https://api.cohere.ai/v1"
+            self.client = requests.Session()
+            self.client.headers.update({
+                "Authorization": f"Bearer {config.cohere_api_key}",
+                "Content-Type": "application/json",
+            })
+            self.model = config.cohere_model
+            self.available = True
+            logger.info("Cohere provider initialized (FREE tier)")
+        except Exception as e:
+            logger.error(f"Failed to initialize Cohere: {e}")
+
+    def send(self, prompt: str) -> str:
+        if not self.available:
+            raise RuntimeError("Cohere provider not available")
+        try:
+            response = self.client.post(
+                f"{self.base_url}/chat",
+                json={
+                    "model": self.model,
+                    "message": prompt,
+                    "max_tokens": 4096,
+                },
+                timeout=30
+            )
+            response.raise_for_status()
+            data = response.json()
+            return data.get("text", str(data))
+        except Exception as e:
+            logger.error(f"Cohere error: {e}")
+            raise
+
+
+class TogetherProvider(ProviderBase):
+    """Together AI provider - FREE tier with $25 credits."""
+
+    def __init__(self, config: Config):
+        super().__init__("together", config)
+        try:
+            import requests
+            self.base_url = "https://api.together.xyz/v1"
+            self.client = requests.Session()
+            self.client.headers.update({
+                "Authorization": f"Bearer {config.together_api_key}",
+                "Content-Type": "application/json",
+            })
+            self.model = config.together_model
+            self.available = True
+            logger.info("Together AI provider initialized (FREE tier)")
+        except Exception as e:
+            logger.error(f"Failed to initialize Together AI: {e}")
+
+    def send(self, prompt: str) -> str:
+        if not self.available:
+            raise RuntimeError("Together AI provider not available")
+        try:
+            response = self.client.post(
+                f"{self.base_url}/chat/completions",
+                json={
+                    "model": self.model,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": 0.7,
+                    "max_tokens": 4096,
+                },
+                timeout=30
+            )
+            response.raise_for_status()
+            data = response.json()
+            return data["choices"][0]["message"]["content"]
+        except Exception as e:
+            logger.error(f"Together AI error: {e}")
+            raise
+
+
+class MistralProvider(ProviderBase):
+    """Mistral AI provider - FREE tier."""
+
+    def __init__(self, config: Config):
+        super().__init__("mistral", config)
+        try:
+            import requests
+            self.base_url = "https://api.mistral.ai/v1"
+            self.client = requests.Session()
+            self.client.headers.update({
+                "Authorization": f"Bearer {config.mistral_api_key}",
+                "Content-Type": "application/json",
+            })
+            self.model = config.mistral_model
+            self.available = True
+            logger.info("Mistral AI provider initialized (FREE tier)")
+        except Exception as e:
+            logger.error(f"Failed to initialize Mistral AI: {e}")
+
+    def send(self, prompt: str) -> str:
+        if not self.available:
+            raise RuntimeError("Mistral AI provider not available")
+        try:
+            response = self.client.post(
+                f"{self.base_url}/chat/completions",
+                json={
+                    "model": self.model,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": 0.7,
+                    "max_tokens": 4096,
+                },
+                timeout=30
+            )
+            response.raise_for_status()
+            data = response.json()
+            return data["choices"][0]["message"]["content"]
+        except Exception as e:
+            logger.error(f"Mistral AI error: {e}")
+            raise
+
+
+class CloudflareProvider(ProviderBase):
+    """Cloudflare Workers AI provider - FREE tier."""
+
+    def __init__(self, config: Config):
+        super().__init__("cloudflare", config)
+        try:
+            import requests
+            self.account_id = config.cloudflare_account_id
+            self.base_url = f"https://api.cloudflare.com/client/v4/accounts/{self.account_id}/ai/run"
+            self.client = requests.Session()
+            self.client.headers.update({
+                "Authorization": f"Bearer {config.cloudflare_api_key}",
+                "Content-Type": "application/json",
+            })
+            self.model = config.cloudflare_model
+            self.available = True
+            logger.info("Cloudflare Workers AI provider initialized (FREE tier)")
+        except Exception as e:
+            logger.error(f"Failed to initialize Cloudflare Workers AI: {e}")
+
+    def send(self, prompt: str) -> str:
+        if not self.available:
+            raise RuntimeError("Cloudflare Workers AI provider not available")
+        try:
+            response = self.client.post(
+                f"{self.base_url}/{self.model}",
+                json={
+                    "messages": [{"role": "user", "content": prompt}],
+                    "max_tokens": 4096,
+                },
+                timeout=60
+            )
+            response.raise_for_status()
+            data = response.json()
+            result = data.get("result", {})
+            return result.get("response", str(data))
+        except Exception as e:
+            logger.error(f"Cloudflare Workers AI error: {e}")
+            raise
+
+
+class XAIProvider(ProviderBase):
+    """xAI Grok provider - FREE tier."""
+
+    def __init__(self, config: Config):
+        super().__init__("xai", config)
+        try:
+            import requests
+            self.base_url = "https://api.x.ai/v1"
+            self.client = requests.Session()
+            self.client.headers.update({
+                "Authorization": f"Bearer {config.xai_api_key}",
+                "Content-Type": "application/json",
+            })
+            self.model = config.xai_model
+            self.available = True
+            logger.info("xAI Grok provider initialized (FREE tier)")
+        except Exception as e:
+            logger.error(f"Failed to initialize xAI Grok: {e}")
+
+    def send(self, prompt: str) -> str:
+        if not self.available:
+            raise RuntimeError("xAI Grok provider not available")
+        try:
+            response = self.client.post(
+                f"{self.base_url}/chat/completions",
+                json={
+                    "model": self.model,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": 0.7,
+                    "max_tokens": 4096,
+                },
+                timeout=30
+            )
+            response.raise_for_status()
+            data = response.json()
+            return data["choices"][0]["message"]["content"]
+        except Exception as e:
+            logger.error(f"xAI Grok error: {e}")
+            raise
+
+
+class FireworksProvider(ProviderBase):
+    """Fireworks AI provider - FREE tier."""
+
+    def __init__(self, config: Config):
+        super().__init__("fireworks", config)
+        try:
+            import requests
+            self.base_url = "https://api.fireworks.ai/inference/v1"
+            self.client = requests.Session()
+            self.client.headers.update({
+                "Authorization": f"Bearer {config.fireworks_api_key}",
+                "Content-Type": "application/json",
+            })
+            self.model = config.fireworks_model
+            self.available = True
+            logger.info("Fireworks AI provider initialized (FREE tier)")
+        except Exception as e:
+            logger.error(f"Failed to initialize Fireworks AI: {e}")
+
+    def send(self, prompt: str) -> str:
+        if not self.available:
+            raise RuntimeError("Fireworks AI provider not available")
+        try:
+            response = self.client.post(
+                f"{self.base_url}/chat/completions",
+                json={
+                    "model": self.model,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": 0.7,
+                    "max_tokens": 4096,
+                },
+                timeout=30
+            )
+            response.raise_for_status()
+            data = response.json()
+            return data["choices"][0]["message"]["content"]
+        except Exception as e:
+            logger.error(f"Fireworks AI error: {e}")
+            raise
+
+
+# ============================================================
+# Main KookieAI Class
+# ============================================================
+
+class KookieAI:
+    """
+    Central AI router for Kookie.
+
+    Manages multiple AI providers with automatic fallback and routing.
+    Supports: Gemini, OpenAI, Claude, DeepSeek, Qwen, OpenRouter, Ollama,
+    Groq, Hugging Face, Cohere, Together AI, Mistral AI, Cloudflare,
+    xAI Grok, Fireworks AI.
+    """
+
+    PROVIDER_ORDER = [
+        # Premium providers
+        "omniroute", "gemini", "openai", "claude", "deepseek", "qwen",
+        # Free AI platforms
+        "groq", "huggingface", "cohere", "together", "mistral",
+        "cloudflare", "xai", "fireworks",
+        # Fallback/local
+        "ollama"
+    ]
+
+    def __init__(self):
+        self.config = Config()
+        self.providers = {}
+        self._init_providers()
+        logger.info(f"KookieAI initialized with default provider: {self.config.default_provider}")
+        logger.info(f"Available providers: {self._get_available_providers()}")
+
+    def _init_providers(self):
+        """Initialize all configured providers."""
+        provider_classes = {
+            "gemini": GeminiProvider,
+            "openai": OpenAIProvider,
+            "claude": ClaudeProvider,
+            "deepseek": DeepSeekProvider,
+            "qwen": QwenProvider,
+            "openrouter": OpenRouterProvider,
+            "ollama": OllamaProvider,
+            "groq": GroqProvider,
+            "huggingface": HuggingFaceProvider,
+            "cohere": CohereProvider,
+            "together": TogetherProvider,
+            "mistral": MistralProvider,
+            "cloudflare": CloudflareProvider,
+            "xai": XAIProvider,
+            "fireworks": FireworksProvider,
+        }
+
+        for provider_name in self.PROVIDER_ORDER:
+            if self.config.provider_status.get(provider_name, {}).get("configured"):
+                try:
+                    provider = provider_classes[provider_name](self.config)
+                    if provider.is_available():
+                        self.providers[provider_name] = provider
+                        logger.info(f"Provider '{provider_name}' activated")
+                    else:
+                        logger.warning(f"Provider '{provider_name}' configured but not available")
+                except Exception as e:
+                    logger.error(f"Failed to initialize provider '{provider_name}': {e}")
+
+    def _get_available_providers(self) -> list:
+        """Get list of available provider names."""
+        return list(self.providers.keys())
+
+    def ask(
+        self,
+        prompt: str,
+        provider: str | None = None,
+        use_fallback: bool = True
+    ) -> str:
+        """
+        Send a prompt to an AI provider.
+
+        Args:
+            prompt: The prompt to send
+            provider: Specific provider to use (None for auto-routing)
+            use_fallback: Whether to try fallback providers on failure
+
+        Returns:
+            The AI response text
+        """
+        if provider:
+            provider = provider.lower().strip()
+            if provider in self.providers:
+                try:
+                    return self.providers[provider].send(prompt)
+                except Exception as e:
+                    logger.warning(f"Provider '{provider}' failed: {e}")
+                    if use_fallback:
+                        return self._try_fallback(prompt, exclude=provider)
+                    raise
+            raise ValueError(f"Unknown provider: {provider}")
+
+        return self._route_prompt(prompt)
+
+    def _route_prompt(self, prompt: str) -> str:
+        """Route the prompt to the best available provider based on content."""
+        prompt_lower = prompt.lower()
+
+        # Determine intent category
+        is_coding = any(word in prompt_lower for word in [
+            "code", "python", "javascript", "debug", "program", "function",
+            "api", "developer", "script", "software"
+        ])
+
+        is_reasoning = any(word in prompt_lower for word in [
+            "analyze", "reason", "compare", "architecture", "research",
+            "evaluate", "determine", "assess", "study"
+        ])
+
+        is_debug = any(word in prompt_lower for word in [
+            "debug", "error", "fix", "problem", "issue", "bug"
+        ])
+
+        is_analysis = any(word in prompt_lower for word in [
+            "large codebase", "project", "repository", "project structure"
+        ])
+
+        is_local_task = any(word in prompt_lower for word in [
+            "local", "offline", "computer", "system"
+        ])
+
+        is_fast = any(word in prompt_lower for word in [
+            "quick", "fast", "instant", "speed", "rapid"
+        ])
+
+        # Routing logic per Kookie spec
+
+        # 1. Local tasks → Ollama
+        if is_local_task and "ollama" in self.providers:
+            try:
+                logger.info("Routing local task to Ollama")
+                return self.providers["ollama"].send(prompt)
+            except Exception as e:
+                logger.warning(f"Ollama failed: {e}")
+
+        # 2. Fast inference → Groq
+        if is_fast and "groq" in self.providers:
+            try:
+                logger.info("Routing fast inference to Groq")
+                return self.providers["groq"].send(prompt)
+            except Exception as e:
+                logger.warning(f"Groq failed: {e}")
+
+        # 3. Coding/debugging → DeepSeek / Qwen / Gemini
+        if is_debug or is_coding:
+            for provider_name in ["deepseek", "qwen", "gemini", "groq"]:
+                if provider_name in self.providers:
+                    try:
+                        logger.info(f"Routing coding/debug prompt to {provider_name}")
+                        return self.providers[provider_name].send(prompt)
+                    except Exception as e:
+                        logger.warning(f"Provider {provider_name} failed: {e}")
+                        continue
+
+        # 4. Large codebase analysis → Claude
+        if is_analysis:
+            if "claude" in self.providers:
+                try:
+                    logger.info("Routing codebase analysis to Claude")
+                    return self.providers["claude"].send(prompt)
+                except Exception as e:
+                    logger.warning(f"Claude failed: {e}")
+
+        # 5. General reasoning/coding → Gemini / OpenAI
+        if is_reasoning:
+            for provider_name in ["gemini", "openai"]:
+                if provider_name in self.providers:
+                    try:
+                        logger.info(f"Routing reasoning prompt to {provider_name}")
+                        return self.providers[provider_name].send(prompt)
+                    except Exception as e:
+                        logger.warning(f"Provider {provider_name} failed: {e}")
+                        continue
+
+        # 6. Free platforms cascade (try free providers first to save costs)
+        free_providers = ["groq", "huggingface", "cohere", "together", "mistral", "fireworks", "xai"]
+        for provider_name in free_providers:
+            if provider_name in self.providers:
+                try:
+                    logger.info(f"Routing to free provider: {provider_name}")
+                    return self.providers[provider_name].send(prompt)
+                except Exception as e:
+                    logger.warning(f"Free provider {provider_name} failed: {e}")
+                    continue
+
+        # 7. Cloudflare (special handling)
+        if "cloudflare" in self.providers:
+            try:
+                logger.info("Routing to Cloudflare Workers AI")
+                return self.providers["cloudflare"].send(prompt)
+            except Exception as e:
+                logger.warning(f"Cloudflare failed: {e}")
+
+        # 8. Default: use OpenRouter as fallback (multi-provider)
+        if "openrouter" in self.providers:
+            try:
+                logger.info("Routing to OpenRouter (default/fallback)")
+                return self.providers["openrouter"].send(prompt)
+            except Exception as e:
+                logger.warning(f"OpenRouter failed: {e}")
+
+        # 9. Fallback to first available provider
+        for provider_name, provider in self.providers.items():
+            try:
+                logger.info(f"Falling back to {provider_name}")
+                return provider.send(prompt)
+            except Exception:
+                continue
+
+        raise RuntimeError("No AI providers are available")
+
+    def _try_fallback(self, prompt: str, exclude: str | None = None) -> str:
+        """Try fallback providers, excluding specified one."""
+        for provider_name in self.PROVIDER_ORDER:
+            if provider_name == exclude:
+                continue
+            if provider_name in self.providers:
+                try:
+                    logger.info(f"Fallback to {provider_name}")
+                    return self.providers[provider_name].send(prompt)
+                except Exception:
+                    continue
+        raise RuntimeError("All providers failed")
+
+    def health_check(self) -> dict:
+        """Perform health check on all providers."""
+        results = {
+            "omniroute": "FAILED",
+            "gemini": "NOT CONFIGURED",
+            "openai": "NOT CONFIGURED",
+            "claude": "NOT CONFIGURED",
+            "deepseek": "NOT CONFIGURED",
+            "qwen": "NOT CONFIGURED",
+            "openrouter": "NOT CONFIGURED",
+            "ollama": "FAILED",
+            "kookie": "FAILED",
+            # Free platforms
+            "groq": "NOT CONFIGURED",
+            "huggingface": "NOT CONFIGURED",
+            "cohere": "NOT CONFIGURED",
+            "together": "NOT CONFIGURED",
+            "mistral": "NOT CONFIGURED",
+            "cloudflare": "NOT CONFIGURED",
+            "xai": "NOT CONFIGURED",
+            "fireworks": "NOT CONFIGURED",
+        }
+
+        # Check all providers
+        for provider_key in results.keys():
+            if provider_key in self.provider_status:
+                if self.provider_status[provider_key].get("available"):
+                    results[provider_key] = "READY"
+                elif self.provider_status[provider_key].get("configured"):
+                    results[provider_key] = "NOT CONFIGURED"
+
+        # Kookie overall status
+        available_count = sum(
+            1 for v in self.provider_status.values()
+            if v.get("available", False)
+        )
+        if available_count > 0:
+            results["kookie"] = "READY"
+        else:
+            results["kookie"] = "FAILED"
+
+        return results
+
+    def status(self) -> dict:
+        """Get overall system status."""
+        return {
+            "default_provider": self.config.default_provider,
+            "available_providers": list(self.providers.keys()),
+            "provider_statuses": {
+                name: {
+                    "configured": self.config.provider_status.get(name, {}).get("configured", False),
+                    "available": self.providers[name].is_available() if name in self.providers else False,
+                    "tier": self.config.provider_status.get(name, {}).get("tier", "Premium"),
+                }
+                for name in self.PROVIDER_ORDER
+                if self.config.provider_status.get(name, {}).get("configured", False)
+            },
+            "health": self.health_check(),
+            "free_platforms_count": sum(
+                1 for name in ["groq", "huggingface", "cohere", "together", "mistral", "cloudflare", "xai", "fireworks"]
+                if name in self.providers
+            ),
+        }
+
+    def list_free_providers(self) -> list:
+        """List all available free AI platforms."""
+        free_names = ["groq", "huggingface", "cohere", "together", "mistral", "cloudflare", "xai", "fireworks"]
+        return [name for name in free_names if name in self.providers]
+
+
+# ============================================================
+# CLI Entry Point
+# ============================================================
+
+def main():
+    """CLI entry point for Kookie AI."""
+    import sys
+
+    kookie = KookieAI()
+
+    if len(sys.argv) > 1:
+        command = sys.argv[1]
+
+        if command == "health":
+            health = kookie.health_check()
+            print("\n=== Kookie AI Health Check ===")
+            for key, value in health.items():
+                print(f"  {key}: {value}")
+            print()
+
+        elif command == "status":
+            status = kookie.status()
+            print("\n=== Kookie AI Status ===")
+            print(f"Default provider: {status['default_provider']}")
+            print(f"Available providers: {', '.join(status['available_providers'])}")
+            print(f"Free platforms active: {status['free_platforms_count']}")
+            print()
+            print("Provider details:")
+            for name, details in status["provider_statuses"].items():
+                tier = details.get('tier', 'Premium')
+                status_icon = '✓' if details['available'] else '✗'
+                print(f"  {name}: {status_icon} Available [{tier}]")
+            print()
+            print("Health check:")
+            for key, value in status["health"].items():
+                print(f"  {key}: {value}")
+            print()
+
+        elif command == "free":
+            free = kookie.list_free_providers()
+            print("\n=== Available Free AI Platforms ===")
+            if free:
+                for name in free:
+                    print(f"  ✓ {name}")
+            else:
+                print("  No free platforms configured")
+            print()
+
+        elif command == "test":
+            prompt = sys.argv[2] if len(sys.argv) > 2 else "Hello, Kookie!"
+            try:
+                response = kookie.ask(prompt)
+                print(f"\nPrompt: {prompt}")
+                print(f"Response: {response}")
+                print()
+            except Exception as e:
+                print(f"\nError: {e}")
+                print()
+
+        else:
+            print(f"Unknown command: {command}")
+            print("Available commands: health, status, free, test")
+            sys.exit(1)
+    else:
+        # Interactive mode
+        print("\n=== Kookie AI Interactive Mode ===")
+        print("Available commands: health, status, free, test <prompt>")
+        print("Type 'exit' to quit.\n")
+
+        while True:
+            try:
+                user_input = input("Kookie> ").strip()
+                if user_input.lower() in ("exit", "quit"):
+                    break
+                elif user_input.startswith("health"):
+                    health = kookie.health_check()
+                    print("\nHealth Check:")
+                    for key, value in health.items():
+                        print(f"  {key}: {value}")
+                    print()
+                elif user_input.startswith("status"):
+                    status = kookie.status()
+                    print(f"\nStatus: {status['default_provider']} default")
+                    print(f"Available: {', '.join(status['available_providers'])}")
+                    print(f"Free platforms: {status['free_platforms_count']}")
+                    print()
+                elif user_input.startswith("free"):
+                    free = kookie.list_free_providers()
+                    print(f"\nFree platforms: {', '.join(free) if free else 'None configured'}")
+                    print()
+                elif user_input.startswith("test"):
+                    prompt = user_input[5:].strip() or "Hello, Kookie!"
+                    try:
+                        response = kookie.ask(prompt)
+                        print(f"\nPrompt: {prompt}")
+                        print(f"Response: {response}")
+                        print()
+                    except Exception as e:
+                        print(f"\nError: {e}")
+                        print()
+                else:
+                    # Auto-route
+                    try:
+                        response = kookie.ask(user_input)
+                        print(f"\nResponse: {response}")
+                        print()
+                    except Exception as e:
+                        print(f"\nError: {e}")
+                        print()
+            except KeyboardInterrupt:
+                break
+
+        print("\nGoodbye!")
+
+
+if __name__ == "__main__":
+    main()

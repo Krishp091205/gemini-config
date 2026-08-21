@@ -1,0 +1,22 @@
+{
+  "conversations": {
+    "b2315900-92f7-42a2-8b04-83c97eb0f4fc": {
+      "summary": {
+        "ID": "b2315900-92f7-42a2-8b04-83c97eb0f4fc",
+        "Title": "",
+        "Preview": "hi",
+        "NumSteps": 2,
+        "Loaded": true,
+        "UpdatedAt": "2026-08-18T15:12:41.0987785Z",
+        "WorkspaceURIs": [
+          "file:///c:/Users/Krish/.gemini"
+        ],
+        "AppDataDir": "antigravity",
+        "ProjectID": "d2dd9855-5bdc-452d-a2e1-2cc7b4f69a99",
+        "AgentName": ""
+      },
+      "is_internal": false,
+      "last_modified_time": "2026-08-18T20:43:11.0996548+05:30"
+    }
+  }
+}

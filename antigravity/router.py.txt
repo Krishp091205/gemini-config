@@ -1,0 +1,352 @@
+"""
+KOOKIE Router — Intelligent AI Provider Routing
+
+Routes prompts to the most appropriate AI provider based on:
+- Prompt content analysis (coding, reasoning, debugging, etc.)
+- Provider availability and preferences
+- Kookie spec routing priorities
+- Automatic fallback chains
+
+Supported Providers:
+  Premium: Gemini, OpenAI, Claude, DeepSeek, Qwen, OpenRouter, Ollama
+  FREE: Groq, Hugging Face, Cohere, Together AI, Mistral AI, Cloudflare, xAI Grok, Fireworks AI
+"""
+
+from kookie_ai import KookieAI
+
+
+class KookieRouter:
+    """
+    Intelligent router that analyzes prompt content and selects
+    the best available AI provider per Kookie specifications.
+
+    Routing priorities (per Kookie spec):
+      • Fast inference                   → Groq
+      • Local/private tasks              → Ollama
+      • Coding/debugging                 → DeepSeek / Qwen / Gemini
+      • Large codebase analysis          → Claude
+      • General reasoning/coding         → Gemini / OpenAI
+      • Free platforms cascade           → Groq / HF / Cohere / Together / Mistral
+      • Model/provider fallback          → OpenRouter
+    """
+
+    def __init__(self):
+        self.ai = KookieAI()
+        self._routing_stats = {
+            "total_routes": 0,
+            "provider_usage": {},
+            "fallbacks": 0,
+            "free_platform_routes": 0,
+        }
+
+    def ask(self, prompt: str, provider: str | None = None) -> str:
+        """
+        Send a prompt to an AI provider, with automatic routing if not specified.
+
+        Args:
+            prompt: The prompt to send
+            provider: Specific provider to use (None for auto-routing)
+
+        Returns:
+            The AI response text
+        """
+        if provider:
+            provider = provider.lower().strip()
+            return self._route_to_provider(prompt, provider)
+
+        return self._route_prompt(prompt)
+
+    def _route_prompt(self, prompt: str) -> str:
+        """Route the prompt to the best available provider based on content analysis."""
+        prompt_lower = prompt.lower().strip()
+
+        # Categorize the prompt intent
+        is_coding = any(word in prompt_lower for word in [
+            "code", "python", "javascript", "debug", "program", "function",
+            "api", "developer", "script", "software"
+        ])
+
+        is_reasoning = any(word in prompt_lower for word in [
+            "analyze", "reason", "compare", "architecture", "research",
+            "evaluate", "determine", "assess", "study"
+        ])
+
+        is_debug = any(word in prompt_lower for word in [
+            "debug", "error", "fix", "problem", "issue", "bug",
+            "traceback", "exception"
+        ])
+
+        is_analysis = any(word in prompt_lower for word in [
+            "large codebase", "project", "repository", "codebase",
+            "project structure", "system design"
+        ])
+
+        is_creative = any(word in prompt_lower for word in [
+            "write", "create", "story", "poem", "generate",
+            "design", "draft", "compose"
+        ])
+
+        is_math = any(word in prompt_lower for word in [
+            "calculate", "compute", "mathematical", "formula",
+            "solve", "equation", "statistics"
+        ])
+
+        is_local = any(word in prompt_lower for word in [
+            "local", "offline", "computer", "system", "private"
+        ])
+
+        is_fast = any(word in prompt_lower for word in [
+            "quick", "fast", "instant", "speed", "rapid", "immediate"
+        ])
+
+        # ============================================================
+        # Routing Logic (per Kookie spec priorities)
+        # ============================================================
+
+        # 1. Local/private tasks → Ollama
+        if is_local:
+            if "ollama" in self.ai.providers:
+                self._update_stats("ollama")
+                return self.ai.ask(prompt, "ollama")
+
+        # 2. Fast inference → Groq
+        if is_fast:
+            if "groq" in self.ai.providers:
+                self._update_stats("groq")
+                return self.ai.ask(prompt, "groq")
+
+        # 3. Large codebase analysis → Claude
+        if is_analysis:
+            if "claude" in self.ai.providers:
+                self._update_stats("claude")
+                return self.ai.ask(prompt, "claude")
+            logger.warning("Claude not available for codebase analysis, falling back")
+
+        # 4. Coding/debugging → DeepSeek / Qwen / Gemini / Groq
+        if is_debug or is_coding:
+            for provider_name in ["deepseek", "qwen", "gemini", "groq"]:
+                if provider_name in self.ai.providers:
+                    self._update_stats(provider_name)
+                    return self.ai.ask(prompt, provider_name)
+
+        # 5. Math/calculation → OpenAI (strong math capabilities)
+        if is_math:
+            if "openai" in self.ai.providers:
+                self._update_stats("openai")
+                return self.ai.ask(prompt, "openai")
+            if "gemini" in self.ai.providers:
+                self._update_stats("gemini")
+                return self.ai.ask(prompt, "gemini")
+
+        # 6. Creative writing → OpenRouter / Cohere / Claude
+        if is_creative:
+            if "openrouter" in self.ai.providers:
+                self._update_stats("openrouter")
+                return self.ai.ask(prompt, "openrouter")
+            if "cohere" in self.ai.providers:
+                self._update_stats("cohere")
+                return self.ai.ask(prompt, "cohere")
+            if "claude" in self.ai.providers:
+                self._update_stats("claude")
+                return self.ai.ask(prompt, "claude")
+
+        # 7. General reasoning → Gemini / OpenAI
+        if is_reasoning:
+            for provider_name in ["gemini", "openai"]:
+                if provider_name in self.ai.providers:
+                    self._update_stats(provider_name)
+                    return self.ai.ask(prompt, provider_name)
+
+        # 8. Free platforms cascade (try free providers first to save costs)
+        free_providers = ["groq", "huggingface", "cohere", "together", "mistral", "fireworks", "xai"]
+        for provider_name in free_providers:
+            if provider_name in self.ai.providers:
+                self._update_stats(provider_name)
+                self._routing_stats["free_platform_routes"] += 1
+                return self.ai.ask(prompt, provider_name)
+
+        # 9. Cloudflare (special handling)
+        if "cloudflare" in self.ai.providers:
+            self._update_stats("cloudflare")
+            return self.ai.ask(prompt, "cloudflare")
+
+        # 10. Default: use OpenRouter as universal fallback
+        if "openrouter" in self.ai.providers:
+            self._update_stats("openrouter")
+            return self.ai.ask(prompt, "openrouter")
+
+        # 11. Fallback to first available provider
+        for provider_name in self.ai.PROVIDER_ORDER:
+            if provider_name in self.ai.providers:
+                self._update_stats(provider_name)
+                return self.ai.ask(prompt, provider_name)
+
+        raise RuntimeError("No AI providers are available")
+
+    def _route_to_provider(self, prompt: str, provider: str) -> str:
+        """Route to a specific provider."""
+        if provider in self.ai.providers:
+            self._update_stats(provider)
+            return self.ai.ask(prompt, provider)
+        elif provider in ["gemini", "openai", "claude", "deepseek", "qwen", "ollama",
+                          "openrouter", "groq", "huggingface", "cohere", "together",
+                          "mistral", "cloudflare", "xai", "fireworks"]:
+            return self.ask(prompt)
+        else:
+            raise ValueError(f"Unknown provider: {provider}")
+
+    def _update_stats(self, provider_name: str):
+        """Update routing statistics."""
+        self._routing_stats["total_routes"] += 1
+        self._routing_stats["provider_usage"][provider_name] = (
+            self._routing_stats["provider_usage"].get(provider_name, 0) + 1
+        )
+
+    def get_stats(self) -> dict:
+        """Get routing statistics."""
+        return self._routing_stats
+
+    def health_check(self) -> dict:
+        """Perform health check using KookieAI's health check."""
+        return self.ai.health_check()
+
+    def list_free_providers(self) -> list:
+        """List all available free AI platforms."""
+        return self.ai.list_free_providers()
+
+
+# ============================================================
+# CLI Entry Point
+# ============================================================
+
+def main():
+    """CLI entry point for Kookie Router."""
+    import sys
+
+    router = KookieRouter()
+
+    if len(sys.argv) > 1:
+        command = sys.argv[1]
+
+        if command == "health":
+            health = router.health_check()
+            print("\n=== Kookie Router Health Check ===")
+            for key, value in health.items():
+                print(f"  {key}: {value}")
+            print()
+
+        elif command == "status":
+            stats = router.get_stats()
+            print("\n=== Kookie Router Status ===")
+            print(f"Total routes: {stats['total_routes']}")
+            print(f"Provider usage: {stats['provider_usage']}")
+            print(f"Free platform routes: {stats['free_platform_routes']}")
+            print()
+
+        elif command == "free":
+            free = router.list_free_providers()
+            print("\n=== Available Free AI Platforms ===")
+            if free:
+                for name in free:
+                    print(f"  ✓ {name}")
+            else:
+                print("  No free platforms configured")
+            print()
+
+        elif command == "test":
+            prompt = sys.argv[2] if len(sys.argv) > 2 else "Hello, Kookie!"
+            try:
+                response = router.ask(prompt)
+                print(f"\nPrompt: {prompt}")
+                print(f"Response: {response}")
+                print()
+            except Exception as e:
+                print(f"\nError: {e}")
+                print()
+
+        elif command == "route":
+            prompt = sys.argv[2] if len(sys.argv) > 2 else ""
+            provider = sys.argv[3] if len(sys.argv) > 3 else "auto"
+            try:
+                response = router.ask(prompt, provider)
+                print(f"\nPrompt: {prompt}")
+                print(f"Provider: {provider}")
+                print(f"Response: {response}")
+                print()
+            except Exception as e:
+                print(f"\nError: {e}")
+                print()
+
+        else:
+            print(f"Unknown command: {command}")
+            print("Available commands: health, status, free, test, route <prompt> [provider]")
+            sys.exit(1)
+    else:
+        # Interactive mode
+        print("\n=== Kookie Router Interactive Mode ===")
+        print("Available commands: health, status, free, test <prompt>, route <prompt> [provider]")
+        print("Type 'exit' to quit.\n")
+
+        while True:
+            try:
+                user_input = input("Kookie> ").strip()
+                if user_input.lower() in ("exit", "quit"):
+                    break
+
+                if user_input.startswith("health"):
+                    health = router.health_check()
+                    print("\nHealth Check:")
+                    for key, value in health.items():
+                        print(f"  {key}: {value}")
+                    print()
+                elif user_input.startswith("status"):
+                    stats = router.get_stats()
+                    print(f"\nTotal routes: {stats['total_routes']}")
+                    print(f"Provider usage: {stats['provider_usage']}")
+                    print(f"Free platform routes: {stats['free_platform_routes']}")
+                    print()
+                elif user_input.startswith("free"):
+                    free = router.list_free_providers()
+                    print(f"\nFree platforms: {', '.join(free) if free else 'None configured'}")
+                    print()
+                elif user_input.startswith("test"):
+                    prompt = user_input[5:].strip() or "Hello, Kookie!"
+                    try:
+                        response = router.ask(prompt)
+                        print(f"\nPrompt: {prompt}")
+                        print(f"Response: {response}")
+                        print()
+                    except Exception as e:
+                        print(f"\nError: {e}")
+                        print()
+                elif user_input.startswith("route"):
+                    parts = user_input[5:].split()
+                    if len(parts) >= 1:
+                        prompt = parts[0]
+                        provider = parts[1] if len(parts) > 1 else "auto"
+                        try:
+                            response = router.ask(prompt, provider)
+                            print(f"\nPrompt: {prompt}")
+                            print(f"Provider: {provider}")
+                            print(f"Response: {response}")
+                            print()
+                        except Exception as e:
+                            print(f"\nError: {e}")
+                            print()
+                else:
+                    # Auto-route
+                    try:
+                        response = router.ask(user_input)
+                        print(f"\nResponse: {response}")
+                        print()
+                    except Exception as e:
+                        print(f"\nError: {e}")
+                        print()
+            except KeyboardInterrupt:
+                break
+
+        print("\nGoodbye!")
+
+
+if __name__ == "__main__":
+    main()

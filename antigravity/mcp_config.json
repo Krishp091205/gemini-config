@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "omniroute": {
+      "command": "omniroute",
+      "args": ["--mcp"],
+      "env": {
+        "OMNIROUTE_API_KEY": "sk-f4f477ed0b9bb0da-975972-c85bf308",
+        "OMNIROUTE_BASE_URL": "http://localhost:20128",
+        "OMNIROUTE_CLI_TOKEN": "5fd934afa311c4d5d33d40b2ab0b4f40"
+      }
+    }
+  }
+}

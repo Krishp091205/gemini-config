@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ app_name }} — Dashboard</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-icon">MA</div>
+      <div class="brand-title">Windows MasterAgent</div>
+    </div>
+    <div class="status-badge">
+      <span class="pulse-dot"></span>
+      <span id="system-status-text">SYSTEM ONLINE</span>
+    </div>
+  </header>
+
+  <main class="dashboard-container">
+
+    <!-- Section 1: Live Telemetry Gauges -->
+    <section class="metrics-grid">
+      <div class="metric-box">
+        <div class="metric-label">CPU Utilization</div>
+        <div class="metric-value" id="val-cpu">0.0%</div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="bar-cpu"></div>
+        </div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">RAM Usage</div>
+        <div class="metric-value" id="val-ram">0.0%</div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="bar-ram"></div>
+        </div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Disk Storage</div>
+        <div class="metric-value" id="val-disk">0.0%</div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="bar-disk"></div>
+        </div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Active Processes</div>
+        <div class="metric-value" id="val-procs">0</div>
+        <div class="metric-label" style="font-size: 0.75rem; margin-top: 5px;">System Tasks Running</div>
+      </div>
+    </section>
+
+    <!-- Section 2: Agent Command Center -->
+    <section class="glass-card">
+      <div class="card-header">
+        <h3 class="card-title">Agent Goal Command Center</h3>
+      </div>
+      <div class="command-box">
+        <input type="text" id="cmd-input" class="command-input" placeholder="Enter natural goal (e.g. 'Get system summary', 'Kill process PID 1234', 'List active listening ports')...">
+        <button class="btn-primary" onclick="dispatchGoal()">Execute Goal</button>
+      </div>
+      <div id="cmd-result" style="margin-top: 15px; font-family: monospace; font-size: 0.85rem; color: var(--primary-cyan);"></div>
+    </section>
+
+    <!-- Section 3: Sub-Agents Roster -->
+    <section class="glass-card">
+      <div class="card-header">
+        <h3 class="card-title">Active Sub-Agents Roster</h3>
+      </div>
+      <div class="agents-grid" id="agents-roster">
+        <!-- Rendered via JS -->
+      </div>
+    </section>
+
+    <!-- Section 4: Windows Process Manager -->
+    <section class="glass-card">
+      <div class="card-header">
+        <h3 class="card-title">Windows Process Explorer</h3>
+        <button class="btn-primary" style="padding: 6px 12px; font-size: 0.8rem;" onclick="refreshProcesses()">Refresh List</button>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>PID</th>
+              <th>Process Name</th>
+              <th>User</th>
+              <th>CPU %</th>
+              <th>Memory (MB)</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="process-table-body">
+            <!-- Rendered via JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 5: Real-time Logs & Audit Wall -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+      <section class="glass-card">
+        <div class="card-header">
+          <h3 class="card-title">System Execution Logs</h3>
+        </div>
+        <div class="log-stream" id="log-stream">
+          <!-- Rendered via WS -->
+        </div>
+      </section>
+
+      <section class="glass-card">
+        <div class="card-header">
+          <h3 class="card-title">Guardrails Audit Wall</h3>
+        </div>
+        <div class="log-stream" id="audit-stream">
+          <!-- Rendered via WS -->
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <script src="/static/js/dashboard.js"></script>
+</body>
+</html>

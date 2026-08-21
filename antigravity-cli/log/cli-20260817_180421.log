@@ -1,0 +1,120 @@
+ERROR: logging before google.Init: I0817 18:04:21.787278      25 server.go:1464] Starting language server process with pid 10656
+ERROR: logging before google.Init: I0817 18:04:21.789377      25 server.go:1516] Language server version: 1.1.13
+ERROR: logging before google.Init: I0817 18:04:21.789377      25 server.go:573] Language server will attempt to listen on host localhost
+ERROR: logging before google.Init: I0817 18:04:21.802102      25 server.go:588] Language server listening on random port at 52843 for HTTPS (gRPC)
+ERROR: logging before google.Init: I0817 18:04:21.802636      25 server.go:596] Language server listening on random port at 52844 for HTTP
+ERROR: logging before google.Init: E0817 18:04:22.261177     104 errorreport.go:223] Failed to poll ListExperiments: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: I0817 18:04:22.261177     104 model_configs.go:59] Auth mode is unspecified, skipping fetchAvailableModels and returning empty response
+ERROR: logging before google.Init: W0817 18:04:22.262792      25 cache.go:56] Cache(loadCodeAssistResponse): Singleflight refresh failed: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: E0817 18:04:22.262792      25 errorreport.go:223] error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: W0817 18:04:22.262792      25 cache.go:56] Cache(userInfo): Singleflight refresh failed: failed to get load code assist response: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: E0817 18:04:22.262792      25 errorreport.go:223] failed to get load code assist response: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: W0817 18:04:22.263847      25 cache.go:56] Cache(loadCodeAssistResponse): Singleflight refresh failed: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: E0817 18:04:22.263847      25 errorreport.go:223] error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: W0817 18:04:22.263847      25 cache.go:56] Cache(userInfo): Singleflight refresh failed: failed to get load code assist response: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: E0817 18:04:22.263847      25 errorreport.go:223] failed to get load code assist response: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: W0817 18:04:22.264377      25 cache.go:56] Cache(loadCodeAssistResponse): Singleflight refresh failed: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: E0817 18:04:22.264377      25 errorreport.go:223] error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: W0817 18:04:22.264377      25 cache.go:56] Cache(userInfo): Singleflight refresh failed: failed to get load code assist response: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: E0817 18:04:22.264377      25 errorreport.go:223] failed to get load code assist response: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: W0817 18:04:22.266498      25 launchmanager.go:69] Entering local chrome mode! This is WRONG unless you are running tests or in eval mode on Linux.
+ERROR: logging before google.Init: W0817 18:04:22.267565      25 defaults.go:759] failed to get cs path: cs path /usr/bin/cs invalid
+ERROR: logging before google.Init: I0817 18:04:22.267565      25 manager.go:98] Creating trajectory store manager with proto store and SQLite store
+ERROR: logging before google.Init: W0817 18:04:22.274707     116 cache.go:56] Cache(loadCodeAssistResponse): Singleflight refresh failed: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: E0817 18:04:22.274707     116 errorreport.go:223] error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: I0817 18:04:22.274707     130 manager.go:75] Migration [MIGRATION_ID_SIDECAR_USER_CONFIG_BYPASS] is disabled, skipping entirely
+ERROR: logging before google.Init: I0817 18:04:22.275318     130 manager.go:78] Migration [MIGRATION_ID_SANITY_CHECK_PROJECT_URIS] is enabled
+ERROR: logging before google.Init: I0817 18:04:22.275318     130 manager.go:87] Migration [MIGRATION_ID_SANITY_CHECK_PROJECT_URIS] already has status MIGRATION_STATUS_COMPLETED, skipping
+ERROR: logging before google.Init: I0817 18:04:22.275318     130 manager.go:78] Migration [MIGRATION_ID_PLUGIN_ENABLEMENT] is enabled
+ERROR: logging before google.Init: I0817 18:04:22.275318     130 manager.go:87] Migration [MIGRATION_ID_PLUGIN_ENABLEMENT] already has status MIGRATION_STATUS_COMPLETED, skipping
+ERROR: logging before google.Init: I0817 18:04:22.280726      25 server.go:2773] Auth succeeded, refreshing features and managers
+ERROR: logging before google.Init: E0817 18:04:22.281263      25 errorreport.go:223] Failed to poll ListExperiments: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: I0817 18:04:22.281263      25 server.go:2779] State refresh took 0ms
+ERROR: logging before google.Init: I0817 18:04:22.281263      25 server.go:2793] [RemoteControl] Subscription callback triggered.
+ERROR: logging before google.Init: I0817 18:04:22.281263      25 server.go:2795] [RemoteControl] RemoteControlEnabled value: false
+ERROR: logging before google.Init: I0817 18:04:22.281263      25 server.go:3054] [RemoteControl] Resolved proxyServerURL: ""
+ERROR: logging before google.Init: I0817 18:04:22.288837      25 profiler.go:154] Continuous pprof profiling is disabled.
+ERROR: logging before google.Init: I0817 18:04:22.288837      25 server.go:2307] initialized server successfully in 501.0542ms
+ERROR: logging before google.Init: W0817 18:04:22.289343     135 cache.go:56] Cache(loadCodeAssistResponse): Singleflight refresh failed: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: E0817 18:04:22.289343     135 errorreport.go:223] error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: W0817 18:04:22.289343     135 cache.go:56] Cache(userInfo): Singleflight refresh failed: failed to get load code assist response: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: E0817 18:04:22.289343     135 errorreport.go:223] failed to get load code assist response: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: I0817 18:04:22.290352       1 auto_updater.go:252] Last check was less than 15 minutes ago, skipping update (fast path)
+ERROR: logging before google.Init: I0817 18:04:22.290352       1 common.go:170] Launching CLI mode
+ERROR: logging before google.Init: E0817 18:04:22.290352       1 launchsteps.go:77] Failed to resolve GeminiDir ".gemini": .gemini must be an absolute path: path is not absolute, falling back to default
+ERROR: logging before google.Init: I0817 18:04:22.290352       1 common.go:208] CLI app data directory: C:\Users\Krish\.gemini\antigravity-cli
+ERROR: logging before google.Init: I0817 18:04:22.290352       1 server.go:270] Creating CLI server backend: product=antigravity workspaceDirs=[c:\Users\Krish\.gemini] appDataDir=C:\Users\Krish\.gemini\antigravity-cli cascadeManager=true codeAssist=true
+ERROR: logging before google.Init: I0817 18:04:22.290352       1 auth_provider.go:734] [AuthProvider] SetEnableBusinessLogin called with enable: true
+ERROR: logging before google.Init: I0817 18:04:22.296353     143 store_client.go:490] summary store: starting background reconciliation (trigger=empty_on_open)
+ERROR: logging before google.Init: I0817 18:04:22.297063       1 server.go:1802] Backend project ID updated dynamically to: default-cli-project
+ERROR: logging before google.Init: I0817 18:04:22.297063       1 manager.go:386] Initializing CLI store manager for workspace c:\Users\Krish\.gemini
+ERROR: logging before google.Init: I0817 18:04:22.297063     143 server.go:2462] ListConversations returning 0 summaries
+ERROR: logging before google.Init: I0817 18:04:22.297063     143 store_client.go:503] summary store: reconcile func returned 0 records, skipping
+ERROR: logging before google.Init: I0817 18:04:22.298149       1 cli_setting_manager.go:145] applyUserSettings: no shared config permissions from C:\Users\Krish\.gemini\config\config.json
+ERROR: logging before google.Init: I0817 18:04:22.298149       1 cli_setting_manager.go:829] Skipping telemetry propagation because user is not logged in
+ERROR: logging before google.Init: I0817 18:04:22.298149       1 cli_setting_manager.go:88] CLI settings initialized: permissions=<nil>, toolPermission=request-review
+ERROR: logging before google.Init: W0817 18:04:22.300992     140 cache.go:56] Cache(loadCodeAssistResponse): Singleflight refresh failed: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: I0817 18:04:22.302157       1 hooks_manager.go:53] loaded 0 named hooks from 0 hooks.json file(s)
+ERROR: logging before google.Init: E0817 18:04:22.303305     140 errorreport.go:223] error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: I0817 18:04:22.303861     180 quota_manager.go:36] doRefreshQuota: skipped (not logged in)
+ERROR: logging before google.Init: I0817 18:04:22.303861       1 manager.go:559] CLI store manager initialized successfully
+ERROR: logging before google.Init: I0817 18:04:22.303861       1 common.go:472] CLI store manager created successfully
+ERROR: logging before google.Init: I0817 18:04:22.303861       1 cli_setting_manager.go:206] ApplyProjectPermissionGrants: no grants for project "CLI Project", cleared project permissions
+ERROR: logging before google.Init: W0817 18:04:22.303861     140 cache.go:56] Cache(userInfo): Singleflight refresh failed: failed to get load code assist response: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: E0817 18:04:22.303861     140 errorreport.go:223] failed to get load code assist response: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: I0817 18:04:22.320220       1 common.go:622] Starting CLI program
+CLI ready for user input
+ERROR: logging before google.Init: W0817 18:04:22.339923     140 cache.go:56] Cache(loadCodeAssistResponse): Singleflight refresh failed: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: E0817 18:04:22.339923     140 errorreport.go:223] error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: W0817 18:04:22.340449     140 cache.go:56] Cache(userInfo): Singleflight refresh failed: failed to get load code assist response: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: E0817 18:04:22.341693     140 errorreport.go:223] failed to get load code assist response: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: W0817 18:04:22.341693     140 cache.go:56] Cache(loadCodeAssistResponse): Singleflight refresh failed: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: E0817 18:04:22.342200     140 errorreport.go:223] error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: W0817 18:04:22.342200     140 cache.go:56] Cache(userInfo): Singleflight refresh failed: failed to get load code assist response: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: E0817 18:04:22.342200     140 errorreport.go:223] failed to get load code assist response: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: I0817 18:04:22.352650     242 terminal_info_manager.go:213] Terminal detection: TERM="xterm-256color" altScreen=true ssh=false osc8=true
+ERROR: logging before google.Init: I0817 18:04:22.357988     186 gemini_extensions.go:28] Detecting Gemini extensions in C:\Users\Krish\.gemini\extensions
+ERROR: logging before google.Init: I0817 18:04:22.366191     186 gemini_extensions.go:49] No extensions found
+ERROR: logging before google.Init: I0817 18:04:22.380196     259 keyring.go:81] keyringAuth: loaded token, expiry=2026-08-17 19:02:44.3280332 +0530 IST expired=false
+ERROR: logging before google.Init: I0817 18:04:22.385892       1 analytics.go:138] CLI startup completed (took 627.7256ms)
+ERROR: logging before google.Init: W0817 18:04:22.386433     140 cache.go:56] Cache(loadCodeAssistResponse): Singleflight refresh failed: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: E0817 18:04:22.386433     140 errorreport.go:223] error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: W0817 18:04:22.386433     140 cache.go:56] Cache(userInfo): Singleflight refresh failed: failed to get load code assist response: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: E0817 18:04:22.386433     140 errorreport.go:223] failed to get load code assist response: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: W0817 18:04:22.386988      77 cache.go:56] Cache(loadCodeAssistResponse): Singleflight refresh failed: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: E0817 18:04:22.386988      77 errorreport.go:223] error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: W0817 18:04:22.386988      77 cache.go:56] Cache(userInfo): Singleflight refresh failed: failed to get load code assist response: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: E0817 18:04:22.386988      77 errorreport.go:223] failed to get load code assist response: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: W0817 18:04:22.397130      76 cache.go:56] Cache(loadCodeAssistResponse): Singleflight refresh failed: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: E0817 18:04:22.397130      76 errorreport.go:223] error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: W0817 18:04:22.397130      76 cache.go:56] Cache(userInfo): Singleflight refresh failed: failed to get load code assist response: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: E0817 18:04:22.397130      76 errorreport.go:223] failed to get load code assist response: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: W0817 18:04:22.398130       7 cache.go:56] Cache(loadCodeAssistResponse): Singleflight refresh failed: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: E0817 18:04:22.398130       7 errorreport.go:223] error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: W0817 18:04:22.398130       7 cache.go:56] Cache(userInfo): Singleflight refresh failed: failed to get load code assist response: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: E0817 18:04:22.398130       7 errorreport.go:223] failed to get load code assist response: error getting token source: You are not logged into Antigravity.
+ERROR: logging before google.Init: I0817 18:04:22.405824     235 manager.go:863] Full redraw completed (rerenderAll) for conversation  (epoch 0, items 1)
+ERROR: logging before google.Init: E0817 18:04:22.414192     190 errorreport.go:223] failed to get git info for workspace c:\Users\Krish\.gemini: reference not found
+ERROR: logging before google.Init: I0817 18:04:22.416192     276 manager.go:1246] Reloading system slash commands and skills
+ERROR: logging before google.Init: I0817 18:04:22.416192     276 manager.go:1222] Reloading system slash commands
+ERROR: logging before google.Init: I0817 18:04:22.416192     276 manager.go:1226] Slash commands unchanged, skipping update
+ERROR: logging before google.Init: I0817 18:04:22.421517     190 hooks_manager.go:53] loaded 0 named hooks from 0 hooks.json file(s)
+ERROR: logging before google.Init: I0817 18:04:22.605005     258 auth.go:147] ChainedAuth: authenticated via keyring (effective: keyring)
+ERROR: logging before google.Init: I0817 18:04:22.605605     258 server_oauth.go:189] applyAuthResult: email=krishputhoor121@gmail.com, authMethod=consumer, quotaProject=
+ERROR: logging before google.Init: I0817 18:04:22.605605     258 server_oauth.go:194] OAuth: authenticated successfully as krishputhoor121@gmail.com
+ERROR: logging before google.Init: I0817 18:04:22.605605     258 server_oauth.go:200] b.codeAssistClient.AuthProvider (0x26d2cd866d20) is same as b.cliAuth (0x26d2cd866d20)
+ERROR: logging before google.Init: W0817 18:04:22.607722     369 cache.go:56] Cache(fetchBAICAdminControls): Singleflight refresh failed: admin controls not applicable
+ERROR: logging before google.Init: E0817 18:04:22.607722     369 errorreport.go:223] admin controls not applicable
+ERROR: logging before google.Init: W0817 18:04:22.607722     369 cache.go:79] Failed to refresh cache in background: admin controls not applicable
+ERROR: logging before google.Init: W0817 18:04:22.607722     392 cache.go:56] Cache(fetchBAICAdminControls): Singleflight refresh failed: admin controls not applicable
+ERROR: logging before google.Init: E0817 18:04:22.607722     392 errorreport.go:223] admin controls not applicable
+ERROR: logging before google.Init: W0817 18:04:22.607722     392 cache.go:79] Failed to refresh cache in background: admin controls not applicable
+ERROR: logging before google.Init: I0817 18:04:24.258545     137 server.go:2596] Got signal terminated, shutting down
+ERROR: logging before google.Init: I0817 18:04:24.258545     456 server.go:2637] Language server shutting down
+ERROR: logging before google.Init: I0817 18:04:24.258545     456 server.go:2642] Waiting for migrations to complete to prevent partial migration state...
+ERROR: logging before google.Init: E0817 18:04:24.296270     162 file_watcher.go:194] skipping empty or temp file: 
+ERROR: logging before google.Init: I0817 18:04:24.329011       1 common.go:627] CLI program exited, shutting down
+ERROR: logging before google.Init: E0817 18:04:24.349714       1 common.go:631] failed to truncate history: reading history file: open C:\Users\Krish\.gemini\antigravity-cli\history.jsonl: The system cannot find the file specified.
+ERROR: logging before google.Init: E0817 18:04:24.345715     119 browser_context.go:179] failed to install playwright: could not install driver: could not install driver: error: got non 200 status code: 404 (404 Not Found) from https://playwright.azureedge.net/builds/driver/playwright-1.57.0-win32_x64.zip
+error: got non 200 status code: 404 (404 Not Found) from https://playwright-akamai.azureedge.net/builds/driver/playwright-1.57.0-win32_x64.zip
+error: got non 200 status code: 404 (404 Not Found) from https://playwright-verizon.azureedge.net/builds/driver/playwright-1.57.0-win32_x64.zip

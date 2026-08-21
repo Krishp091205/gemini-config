@@ -1,0 +1,20 @@
+# Credentials / secrets - NEVER commit
+oauth_creds.json
+google_accounts.json
+installation_id
+.env
+.env.txt
+.env.local
+
+# Chat logs / personal data
+history/
+**/conversations/
+tmp/
+
+# Build artifacts & huge binaries
+node_modules/
+crashes/
+
+# OS junk
+Thumbs.db
+Desktop.ini

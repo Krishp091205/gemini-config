@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KOOKIE/KENPACHI — Project Reference</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #121722;
+    --panel-2: #171d2b;
+    --border: #232c40;
+    --text: #dbe4f5;
+    --muted: #8a97b0;
+    --kookie: #4fc3f7;
+    --kenpachi: #9c6bff;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --bad: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+    padding-bottom: 60px;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+
+  header.hero {
+    background: linear-gradient(135deg, rgba(79,195,247,.12), rgba(156,107,255,.14));
+    border-bottom: 1px solid var(--border);
+    padding: 48px 0 36px;
+    margin-bottom: 32px;
+  }
+  .hero h1 {
+    font-size: 2rem;
+    letter-spacing: .5px;
+    background: linear-gradient(90deg, var(--kookie), var(--kenpachi));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero p.sub { color: var(--muted); margin-top: 6px; max-width: 720px; }
+  .meta { margin-top: 14px; font-size: .85rem; color: var(--muted); }
+  .meta span { color: var(--text); }
+
+  h2 {
+    font-size: 1.15rem;
+    margin: 36px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  h2 .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  section.card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+    margin-bottom: 8px;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
+  tr:last-child td { border-bottom: none; }
+  code {
+    font-family: Consolas, "Cascadia Code", monospace;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-size: .85em;
+    color: #a5c8ff;
+    white-space: nowrap;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    padding: 2px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .b-ok   { background: rgba(52,211,153,.14); color: var(--ok);   border: 1px solid rgba(52,211,153,.35); }
+  .b-warn { background: rgba(251,191,36,.12);  color: var(--warn); border: 1px solid rgba(251,191,36,.35); }
+  .b-bad  { background: rgba(248,113,113,.12); color: var(--bad);  border: 1px solid rgba(248,113,113,.35); }
+  .b-info { background: rgba(79,195,247,.12);  color: var(--kookie); border: 1px solid rgba(79,195,247,.35); }
+  .b-mag  { background: rgba(156,107,255,.14); color: var(--kenpachi); border: 1px solid rgba(156,107,255,.35); }
+
+  ul.clean { list-style: none; }
+  ul.clean li { padding: 6px 0 6px 26px; position: relative; }
+  ul.clean li::before { content: "▸"; position: absolute; left: 6px; color: var(--kookie); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+
+  .stat-row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 4px; }
+  .stat {
+    flex: 1 1 140px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .stat .num { font-size: 1.5rem; font-weight: 700; }
+  .stat .lbl { font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+
+  footer { margin-top: 48px; color: var(--muted); font-size: .8rem; text-align: center; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>⚡ KOOKIE / KENPACHI — Ultimate AI Operating System</h1>
+    <p class="sub">A multi-model, multi-agent AI operating ecosystem: an Electron desktop companion (Kookie), an advanced orchestrator identity (Kenpachi), a web dashboard with five specialist agents, and a planned central core ("KOOKIE HEAD") for memory, orchestration and security.</p>
+    <div class="meta">Project reference document · Generated <span>August 21, 2026</span> · Path: <span>C:\Users\Krish\.gemini\antigravity-ide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <h2><span class="dot" style="background:var(--kookie)"></span>Executive Summary</h2>
+  <section class="card">
+    <p>The project currently has a <strong>functional Electron desktop app</strong>, a <strong>web dashboard</strong>, and a <strong>localhost server backend</strong> with six working agents. The ambitious KOOKIE HEAD architecture — central memory, orchestration, security, model registry — exists today as a detailed 3,085-line specification (<code>KOOKIE_ARCHITECTURE.md</code>) plus empty directory scaffolding, awaiting implementation.</p>
+    <div class="stat-row" style="margin-top:18px">
+      <div class="stat"><div class="num" style="color:var(--ok)">28/29</div><div class="lbl">Tests passing</div></div>
+      <div class="stat"><div class="num" style="color:var(--kookie)">6</div><div class="lbl">Working agents</div></div>
+      <div class="stat"><div class="num" style="color:var(--kenpachi)">15+</div><div class="lbl">REST endpoints</div></div>
+      <div class="stat"><div class="num" style="color:var(--warn)">18</div><div class="lbl">Animation states</div></div>
+    </div>
+  </section>
+
+  <h2><span class="dot" style="background:var(--kenpachi)"></span>Tech Stack</h2>
+  <section class="card">
+    <table>
+      <tr><th>Layer</th><th>Technology</th></tr>
+      <tr><td>Desktop app</td><td>Electron (transparent frameless companion, tray, global hotkeys)</td></tr>
+      <tr><td>Web dashboard</td><td>Vanilla JS + HTML + CSS (<code>index.html</code>, <code>app.js</code>, <code>style.css</code>)</td></tr>
+      <tr><td>Backend server</td><td>Node.js HTTP server on port 3000 (<code>server.js</code>)</td></tr>
+      <tr><td>AI SDKs</td><td><code>@google/genai ^2.17.1</code>, <code>autoskills ^0.3.6</code></td></tr>
+      <tr><td>Local AI</td><td>Ollama (only provider fully working without configuration)</td></tr>
+      <tr><td>Platform</td><td>Windows (batch launchers), optional WSL integration (not installed)</td></tr>
+    </table>
+  </section>
+
+  <h2><span class="dot" style="background:var(--kookie)"></span>Project Structure</h2>
+  <section class="card">
+    <table>
+      <tr><th>Path</th><th>Description</th></tr>
+      <tr><td><code>server.js</code></td><td>Localhost server (port 3000): REST API, hardware profiling, duplicate detection, junk scanning, process &amp; RAM management</td></tr>
+      <tr><td><code>index.html</code> / <code>app.js</code> / <code>style.css</code></td><td>Multi-agent web dashboard UI with real-time system telemetry</td></tr>
+      <tr><td><code>kookie-desktop/</code></td><td>Electron app: <code>main.js</code>, <code>preload.js</code>, renderer, agents, test suite</td></tr>
+      <tr><td><code>kookie-engine.js</code></td><td>Character animation engine (18 states)</td></tr>
+      <tr><td><code>voice.js</code></td><td>Voice synthesis ("Pikachu" voice) + speech-to-text</td></tr>
+      <tr><td><code>orchestrator.js</code></td><td>Intent-based routing (14 intents)</td></tr>
+      <tr><td><code>personality.js</code></td><td>Pika-language personality layer</td></tr>
+      <tr><td><code>llm_brain.js</code></td><td>LLM integration layer (cloud via OmniRoute, local via Ollama)</td></tr>
+      <tr><td><code>platform_manager.js</code></td><td>Platform detection &amp; backend routing</td></tr>
+      <tr><td><code>tool_registry.js</code></td><td>Tool discovery and registration</td></tr>
+      <tr><td><code>project_detector.js</code></td><td>Project type detection (React, Node.js, Python)</td></tr>
+      <tr><td><code>agents/</code></td><td>Bundled agent tooling: OmniRoute v3.8.50, prime-agent, ruflo, free-llm-apis</td></tr>
+      <tr><td><code>KOOKIE_ARCHITECTURE.md</code></td><td>Master architecture specification (3,085 lines)</td></tr>
+      <tr><td><code>PHASE_1_COMPLETE.md</code></td><td>Phase 1 discovery report (Aug 18, 2026)</td></tr>
+      <tr><td><code>*_AUDIT.md</code></td><td>Audit docs: architecture, AI providers, CLI tools, agents, tools</td></tr>
+      <tr><td><code>*.bat</code></td><td>Launchers: kookie, master, codemaster, filemaster, gamemaster, uiuxmaster, cleanmaster</td></tr>
+    </table>
+  </section>
+
+  <h2><span class="dot" style="background:var(--ok)"></span>What Works ✅</h2>
+  <section class="card">
+    <table>
+      <tr><th>Component</th><th>Status</th><th>Notes</th></tr>
+      <tr><td>Web Dashboard</td><td><span class="badge b-ok">FUNCTIONAL</span></td><td>Port 3000; CodeMaster, FileMaster, GameMaster, UIUXMaster, CleanMaster panels</td></tr>
+      <tr><td>Localhost Server</td><td><span class="badge b-ok">FUNCTIONAL</span></td><td>15+ RESTful endpoints, hardware profiling, file dedup, process mgmt</td></tr>
+      <tr><td>Electron Desktop App</td><td><span class="badge b-ok">FUNCTIONAL</span></td><td>Always-on-top companion, chat panel, Ctrl+Shift+K hotkey, type-"kookie" trigger, tray</td></tr>
+      <tr><td>Character Animation</td><td><span class="badge b-ok">FUNCTIONAL</span></td><td>18-state animation engine</td></tr>
+      <tr><td>Voice System</td><td><span class="badge b-ok">FUNCTIONAL</span></td><td>Synthesis + STT</td></tr>
+      <tr><td>Orchestrator</td><td><span class="badge b-ok">FUNCTIONAL</span></td><td>14 intents routed</td></tr>
+      <tr><td>Personality Layer</td><td><span class="badge b-ok">FUNCTIONAL</span></td><td>Pika-language responses</td></tr>
+      <tr><td>Platform Manager</td><td><span class="badge b-ok">FUNCTIONAL</span></td><td>WSL detection present but WSL not installed</td></tr>
+      <tr><td>5 Master Agents</td><td><span class="badge b-ok">FUNCTIONAL</span></td><td>Code / File / Game / UIUX / Clean — via server endpoints</td></tr>
+      <tr><td>Test Suite</td><td><span class="badge b-ok">96.6%</span></td><td>28 of 29 tests pass</td></tr>
+    </table>
+  </section>
+
+  <h2><span class="dot" style="background:var(--warn)"></span>What's Broken ⚠️</h2>
+  <section class="card">
+    <table>
+      <tr><th>Issue</th><th>Priority</th><th>Impact</th><th>Fix</th></tr>
+      <tr><td>OmniRoute not running</td><td><span class="badge b-bad">HIGH</span></td><td>LLM Brain cannot reach cloud models</td><td>Run <code>omniroute serve</code></td></tr>
+      <tr><td>No cloud API keys configured</td><td><span class="badge b-bad">HIGH</span></td><td>OpenAI / Anthropic / Gemini unavailable</td><td>Add keys to <code>~/.omniroute/.env</code></td></tr>
+      <tr><td>WSL not installed</td><td><span class="badge b-warn">MEDIUM</span></td><td>Platform manager detects WSL but can't use it</td><td>Install WSL or update detection</td></tr>
+      <tr><td>1 failing test</td><td><span class="badge b-info">LOW</span></td><td><code>DEFAULT_MODELS is Claude-first</code> expects <code>agy/claude</code>, gets <code>ollama-local/</code></td><td>Update test expectations</td></tr>
+    </table>
+  </section>
+
+  <h2><span class="dot" style="background:var(--bad)"></span>What's Missing ❌ <span class="badge b-mag" style="margin-left:8px">PLANNED PER SPEC</span></h2>
+  <section class="card">
+    <div class="grid2">
+      <div>
+        <p style="color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Critical (core architecture)</p>
+        <ul class="clean">
+          <li>KOOKIE HEAD — central memory/orchestration/security core</li>
+          <li>Persistent memory system (raw / structured / knowledge separation)</li>
+          <li>Dynamic model registry &amp; routing</li>
+          <li>Agent factory (dynamic agent creation)</li>
+          <li>Permission system (READ/WRITE/EXECUTE/ADMIN boundaries)</li>
+          <li>Task pipeline (decompose → execute → verify)</li>
+        </ul>
+      </div>
+      <div>
+        <p style="color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Feature agents &amp; dashboard</p>
+        <ul class="clean">
+          <li>Security Agent (defensive monitoring)</li>
+          <li>Finance Agent (market/portfolio analysis)</li>
+          <li>Email Agent &amp; Google Agent (OAuth services)</li>
+          <li>Scriptwriter Agent (screenplay specialist)</li>
+          <li>Gaming Agent &amp; Music Agent</li>
+          <li>Agent Observatory (real-time monitoring dashboard)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <h2><span class="dot" style="background:var(--kenpachi)"></span>AI Provider Status</h2>
+  <section class="card">
+    <table>
+      <tr><th>Provider</th><th>Installed</th><th>Configured</th><th>Running</th><th>Available</th></tr>
+      <tr><td>Ollama (local)</td><td>✅</td><td>✅</td><td>✅</td><td><span class="badge b-ok">LOCAL ✓</span></td></tr>
+      <tr><td>Gemini</td><td>⚠️</td><td>❌</td><td>—</td><td><span class="badge b-bad">NO API KEY</span></td></tr>
+      <tr><td>Claude Code</td><td>✅</td><td>✅</td><td>—</td><td><span class="badge b-warn">VIA OMNIROUTE</span></td></tr>
+      <tr><td>Codex CLI</td><td>✅</td><td>✅</td><td>—</td><td><span class="badge b-warn">VIA OMNIROUTE</span></td></tr>
+      <tr><td>Cline</td><td>✅</td><td>✅</td><td>—</td><td><span class="badge b-warn">VIA OMNIROUTE</span></td></tr>
+      <tr><td>OpenCode</td><td>✅</td><td>✅</td><td>—</td><td><span class="badge b-warn">VIA OMNIROUTE</span></td></tr>
+      <tr><td>OmniRoute</td><td>✅</td><td>⚠️</td><td>❌</td><td><span class="badge b-bad">NOT RUNNING</span></td></tr>
+    </table>
+  </section>
+
+  <h2><span class="dot" style="background:var(--ok)"></span>Test Results</h2>
+  <section class="card">
+    <table>
+      <tr><th>Suite</th><th>Tests</th><th>Pass</th><th>Fail</th><th>Rate</th></tr>
+      <tr><td><code>codemaster.test.js</code></td><td>6</td><td>6</td><td>0</td><td><span class="badge b-ok">100%</span></td></tr>
+      <tr><td><code>llm_brain.test.js</code></td><td>8</td><td>7</td><td>1</td><td><span class="badge b-warn">87.5%</span></td></tr>
+      <tr><td><code>orchestrator.test.js</code></td><td>7</td><td>7</td><td>0</td><td><span class="badge b-ok">100%</span></td></tr>
+      <tr><td><code>personality.test.js</code></td><td>5</td><td>5</td><td>0</td><td><span class="badge b-ok">100%</span></td></tr>
+      <tr><td><code>platform_manager.test.js</code></td><td>3</td><td>3</td><td>0</td><td><span class="badge b-ok">100%</span></td></tr>
+      <tr><td><strong>TOTAL</strong></td><td><strong>29</strong></td><td><strong>28</strong></td><td><strong>1</strong></td><td><span class="badge b-ok">96.6%</span></td></tr>
+    </table>
+  </section>
+
+  <h2><span class="dot" style="background:var(--kookie)"></span>Roadmap</h2>
+  <section class="card">
+    <table>
+      <tr><th>Horizon</th><th>Actions</th></tr>
+      <tr>
+        <td><span class="badge b-bad">IMMEDIATE</span></td>
+        <td>Start OmniRoute (<code>omniroute serve</code>) · configure at least one cloud API key · fix DEFAULT_MODELS test · add AI tools to tool registry discovery</td>
+      </tr>
+      <tr>
+        <td><span class="badge b-warn">SHORT-TERM</span></td>
+        <td>Implement KOOKIE HEAD core · persistent memory system · dynamic model registry · permission system</td>
+      </tr>
+      <tr>
+        <td><span class="badge b-info">MEDIUM-TERM</span></td>
+        <td>Agent factory · Security/Finance/Email/Google agents · Agent Observatory real-time dashboard · task pipeline</td>
+      </tr>
+    </table>
+  </section>
+
+  <footer>
+    KOOKIE/KENPACHI Project Reference · Generated August 21, 2026 · Source: Phase 1 audit documents &amp; codebase inspection<br>
+    This document contains no credentials or secrets — safe to share.
+  </footer>
+
+</div>
+</body>
+</html>

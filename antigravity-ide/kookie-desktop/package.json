@@ -1,0 +1,33 @@
+{
+  "name": "kookie-desktop",
+  "version": "1.0.0",
+  "description": "⚡ KOOKIE — Live Desktop AI Agent for Krish",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "test": "node --test \"tests/*.test.js\"",
+    "check": "node --check main.js && node --check preload.js && node --check agents/orchestrator.js && node --check agents/personality.js && node --check agents/platform_manager.js && node --check agents/codemaster/tool_registry.js && node --check agents/codemaster/project_detector.js && node --check agents/llm_brain.js"
+  },
+  "keywords": [
+    "kookie",
+    "desktop",
+    "ai",
+    "companion",
+    "pikachu"
+  ],
+  "author": "Krish",
+  "license": "MIT",
+  "dependencies": {
+    "uiohook-napi": "^1.5.4",
+    "node-fetch": "^3.3.2",
+    "open": "^10.1.0"
+  },
+  "devDependencies": {
+    "electron": "^32.0.0"
+  },
+  "allowScripts": {
+    "electron@32.3.3": true,
+    "uiohook-napi@1.5.5": true
+  }
+}

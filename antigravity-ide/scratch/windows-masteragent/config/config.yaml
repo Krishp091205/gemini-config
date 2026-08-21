@@ -1,0 +1,43 @@
+# Windows MasterAgent Framework Configuration
+
+app:
+  name: "Windows MasterAgent Framework"
+  version: "1.0.0"
+  environment: "production"
+
+server:
+  host: "127.0.0.1"
+  port: 8000
+  reload: false
+
+guardrails:
+  mode: "STRICT"  # STRICT, STANDARD, PERMISSIVE
+  require_confirmation_for_kill: true
+  require_confirmation_for_registry_write: true
+  blocked_processes:
+    - "csrss.exe"
+    - "smss.exe"
+    - "wininit.exe"
+    - "services.exe"
+    - "lsass.exe"
+  blocked_registry_paths:
+    - "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa"
+    - "HKLM\\SAM"
+
+database:
+  db_path: "data/masteragent.db"
+  echo: false
+
+logging:
+  level: "INFO"
+  log_dir: "logs"
+  max_bytes: 10485760  # 10MB
+  backup_count: 5
+
+subagents:
+  system_monitor:
+    update_interval_sec: 2.0
+    cpu_warning_threshold: 85.0
+    ram_warning_threshold: 90.0
+  task_scheduler:
+    max_concurrent_tasks: 5
