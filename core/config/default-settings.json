@@ -1,0 +1,107 @@
+{
+  "system": {
+    "name": "kookie-os",
+    "phase": 1,
+    "defaultPersona": "kookie"
+  },
+  "router": {
+    "preferLocal": true,
+    "requestTimeoutMs": 60000,
+    "unhealthyCooldownMs": 30000,
+    "complexity": {
+      "longPromptChars": 1200,
+      "codeTrigger": true
+    }
+  },
+  "providers": {
+    "ollama": {
+      "enabled": true,
+      "baseUrl": "http://127.0.0.1:11434",
+      "chatModel": "llama3.2",
+      "kind": "local",
+      "costPer1kUsd": 0,
+      "avgLatencyMs": 900
+    },
+    "openai": {
+      "enabled": false,
+      "baseUrl": "https://api.openai.com/v1",
+      "chatModel": "gpt-4o-mini",
+      "apiKeyEnv": "OPENAI_API_KEY",
+      "kind": "cloud",
+      "costPer1kUsd": 0.0006,
+      "avgLatencyMs": 700
+    },
+    "anthropic": {
+      "enabled": false,
+      "baseUrl": "https://api.anthropic.com",
+      "chatModel": "claude-sonnet-4-20250514",
+      "apiKeyEnv": "ANTHROPIC_API_KEY",
+      "kind": "cloud",
+      "costPer1kUsd": 0.0018,
+      "avgLatencyMs": 800
+    },
+    "gemini": {
+      "enabled": false,
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+      "chatModel": "gemini-2.0-flash",
+      "apiKeyEnv": "GEMINI_API_KEY",
+      "kind": "cloud",
+      "costPer1kUsd": 0.0002,
+      "avgLatencyMs": 600
+    },
+    "deepseek": {
+      "enabled": false,
+      "baseUrl": "https://api.deepseek.com/v1",
+      "chatModel": "deepseek-chat",
+      "apiKeyEnv": "DEEPSEEK_API_KEY",
+      "kind": "cloud",
+      "costPer1kUsd": 0.0002,
+      "avgLatencyMs": 1100
+    },
+    "qwen": {
+      "enabled": false,
+      "baseUrl": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+      "chatModel": "qwen-plus",
+      "apiKeyEnv": "QWEN_API_KEY",
+      "kind": "cloud",
+      "costPer1kUsd": 0.0004,
+      "avgLatencyMs": 1000
+    },
+    "kimi": {
+      "enabled": false,
+      "baseUrl": "https://api.moonshot.cn/v1",
+      "chatModel": "moonshot-v1-8k",
+      "apiKeyEnv": "KIMI_API_KEY",
+      "kind": "cloud",
+      "costPer1kUsd": 0.0003,
+      "avgLatencyMs": 1200
+    },
+    "openrouter": {
+      "enabled": false,
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "chatModel": "openrouter/auto",
+      "apiKeyEnv": "OPENROUTER_API_KEY",
+      "kind": "cloud",
+      "costPer1kUsd": 0.0005,
+      "avgLatencyMs": 1300
+    },
+    "omniroute": {
+      "enabled": false,
+      "baseUrl": "",
+      "chatModel": "",
+      "apiKeyEnv": "OMNIROUTE_API_KEY",
+      "kind": "cloud",
+      "costPer1kUsd": 0.0004,
+      "avgLatencyMs": 1000
+    }
+  },
+  "voiceEngine": {
+    "baseUrl": "http://127.0.0.1:8766"
+  },
+  "deviceBridge": {
+    "baseUrl": "http://127.0.0.1:8765"
+  },
+  "memory": {
+    "file": "data/memory.json"
+  }
+}

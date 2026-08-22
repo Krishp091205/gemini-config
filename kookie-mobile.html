@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>KOOKIE · Mobile Companion</title>
+<style>
+  :root{--cy:#2fc4ff;--pu:#8b00ff}
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+  body{background:#010208;color:#cfe9f5;overflow:hidden;height:100dvh;display:flex;flex-direction:column}
+  header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #0e2740}
+  #name{font-weight:700;letter-spacing:.12em;font-size:15px}
+  #state{font-size:10px;opacity:.7;letter-spacing:.08em;text-transform:uppercase}
+  #orbwrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:38%}
+  canvas#orb{width:min(62vw,260px);height:min(62vw,260px)}
+  #log{flex:1;overflow-y:auto;padding:8px 14px;font-size:12.5px;line-height:1.5;-webkit-overflow-scrolling:touch}
+  #log .sys{color:#6fb3d6}.err{color:#ff7b6b}.ok{color:#7fe8a4}.agent{color:#cfa8ff}
+  .row{display:flex;gap:6px;padding:8px 10px 4px;flex-wrap:wrap}
+  button{background:#08182c;border:1px solid #14406b;color:#9fd8f2;border-radius:16px;
+         padding:7px 13px;font-size:12px;cursor:pointer}
+  button:active{background:#123a5e}
+  #cmdbar{display:flex;gap:6px;padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
+  input#cmd{flex:1;background:#04101f;border:1px solid #14406b;border-radius:18px;
+            color:#dff4ff;padding:10px 14px;font-size:13px;outline:none}
+  #mic.live{border-color:var(--cy);box-shadow:0 0 12px #2fc4ff55}
+</style>
+</head>
+<body>
+<header><span id="name">KOOKIE</span><span id="state">SYNCING…</span></header>
+<div id="orbwrap"><canvas id="orb"></canvas></div>
+<div class="row">
+  <button data-agent="FileMaster">📁 Files</button>
+  <button data-agent="CodeMaster">⌨ Code</button>
+  <button data-agent="MailMaster">✉ Mail</button>
+  <button id="mic">🎙 Voice</button>
+  <button id="switch">Switch</button>
+</div>
+<div id="log"></div>
+<div id="cmdbar"><input id="cmd" placeholder="Ask the Main Brain…" autocomplete="off">
+<button id="send">➤</button></div>
+<script>
+/* ============ CONFIG ============ */
+let HUB=localStorage.getItem('hub')||'http://127.0.0.1:8766';
+if(!localStorage.getItem('hub')){HUB=prompt('Main Brain URL (laptop IP:8766):',HUB)||HUB;localStorage.setItem('hub',HUB);}
+const DEV='mobile-'+Math.random().toString(36).slice(2,8);
+/* Phase 9 mobile tier: 50% particle density, palette identical to desktop */
+const PARTS=Math.round(1400*.5), ORBITS=500*.5;
+
+/* ============ SIMPLIFIED ORB (same visual rules) ============ */
+const cv=document.getElementById('orb'),c=cv.getContext('2d');
+let mode='kookie',energy=.35,parts=[],t0=performance.now();
+function make(){parts=[];for(let i=0;i<PARTS;i++){const r=Math.random();
+  parts.push({a:Math.random()*7,r:r*r,sp:(Math.random()-.5)*.02,s:Math.random()*1.6+.3});}}
+function resize(){cv.width=cv.clientWidth*devicePixelRatio;cv.height=cv.clientHeight*devicePixelRatio;}
+addEventListener('resize',resize);resize();make();
+function draw(now){
+  const t=(now-t0)/1000,W=cv.width,H=cv.height,CX=W/2,CY=H/2,R=Math.min(W,H)*.42;
+  c.clearRect(0,0,W,H);
+  const pal=mode==='kookie'?{core:[234,252,255],main:[47,196,255]}:
+                            {core:[178,128,255],main:[139,0,255]};
+  const g=c.createRadialGradient(CX,CY,0,CX,CY,R);
+  g.addColorStop(0,`rgba(${pal.core},${.9})`);
+  g.addColorStop(.35,`rgba(${pal.main},${.5+energy*.4})`);
+  g.addColorStop(1,'rgba(0,0,0,0)');
+  c.fillStyle=g;c.beginPath();c.arc(CX,CY,R*(1+Math.sin(t*2.2)*.03),0,7);c.fill();
+  for(const p of parts){
+    p.a+=p.sp;
+    const rr=R*p.r,x=CX+Math.cos(p.a)*rr,y=CY+Math.sin(p.a)*rr*.85;
+    c.fillStyle=`rgba(${pal.main},${p.s>1?.5:.25})`;
+    c.fillRect(x,y,p.s,p.s);
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+/* ============ LOG ============ */
+const logEl=document.getElementById('log'),stateEl=document.getElementById('state'),
+      nameEl=document.getElementById('name');
+function log(msg,cls){const d=document.createElement('div');d.className=cls||'';
+  d.textContent=msg;logEl.appendChild(d);logEl.scrollTop=logEl.scrollHeight;}
+
+/* ============ SYNC (≤1s cadence) ============ */
+async function register(){try{await fetch(HUB+'/devices/register',{method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({device_id:DEV,kind:'mobile',capabilities:{particles:'50%',fpsCap:30}})});}catch(e){log('hub offline · retrying','err');}}
+register();
+let lastIdent='';
+setInterval(async()=>{
+  try{
+    const s=await(await fetch(HUB+'/devices/sync?device_id='+DEV)).json();
+    if(s.active_identity!==lastIdent){
+      log(`identity sync → ${s.active_identity.toUpperCase()}`,'sys');
+      if(lastIdent) log('orb: '+(s.active_identity==='kenpachi'?'cyan → purple':'purple → cyan')+' shift','sys');
+      lastIdent=s.active_identity;mode=s.active_identity;
+      nameEl.textContent=s.active_identity.toUpperCase();
+      nameEl.style.color=s.active_identity==='kenpachi'?'#cfa8ff':'#8fe8ff';
+    }
+    stateEl.textContent='STATE · '+s.orb_state;
+    energy=s.orb_state==='SECURITY'?.75:(s.orb_state==='IDLE'?.35:.6);
+  }catch(e){}
+},800);
+
+/* ============ COMMANDS ============ */
+async function ask(text){
+  log('▸ '+text,'');stateEl.textContent='THINKING';
+  try{
+    const b=await(await fetch(HUB+'/voice/chat',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({text,persona:mode})})).json();
+    log(b.reply||JSON.stringify(b),'ok');
+  }catch(e){log('brain unreachable','err');}
+}
+async function runAgent(agent){
+  log('▸ agent: '+agent,'agent');
+  try{
+    const b=await(await fetch(HUB+'/voice/agents/run',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({agent,arg:'status',persona:mode})})).json();
+    log((b.ok?'':'✗ ')+b.message,b.ok?'agent':'err');
+  }catch(e){log('agent ring unreachable','err');}
+}
+document.querySelectorAll('[data-agent]').forEach(btn=>btn.onclick=()=>runAgent(btn.dataset.agent));
+document.getElementById('send').onclick=()=>{const v=document.getElementById('cmd').value.trim();
+  if(v){ask(v);document.getElementById('cmd').value='';}};
+document.getElementById('cmd').addEventListener('keydown',e=>{
+  if(e.key==='Enter') document.getElementById('send').click();});
+
+/* ============ LIMITED TERMINAL (safe commands only) ============ */
+const SAFE_RE=/^(status|health|list agents|schedule|time|help)$/i;
+async function safeCmd(t){
+  if(!SAFE_RE.test(t)){log('✗ blocked by mobile sandbox (safe commands only)','err');return;}
+  if(/^status|health$/i.test(t)){try{const h=await(await fetch(HUB+'/health')).json();log(JSON.stringify(h),'sys');}catch(e){log('offline','err');}}
+  else if(/^list agents$/i.test(t)){try{const a=await(await fetch(HUB+'/voice/agents')).json();
+    log(a.agents.map(x=>x.name).join(', '),'sys');}catch(e){log('offline','err');}}
+  else if(/^time$/i.test(t)){log(new Date().toLocaleString(),'sys');}
+  else if(/^help$/i.test(t)){log('safe: status | list agents | time | help · everything else → Main Brain','sys');}
+}
+
+/* ============ VOICE ============ */
+document.getElementById('mic').onclick=function(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){log('speech unsupported','err');return;}
+  const r=new SR();r.lang='en-IN';this.classList.add('live');stateEl.textContent='LISTENING';
+  r.onresult=e=>{const t=e.results[0][0].transcript;
+    if(safeCmd(t))return; wakeOrAsk(t);};
+  r.onend=()=>{this.classList.remove('live');stateEl.textContent='IDLE';};
+  r.onerror=()=>{this.classList.remove('live');};
+  try{r.start();}catch(e){}
+};
+function wakeOrAsk(t){
+  if(/\b(?:hey\s+)?(?:kookie|pika(?:chu)?)\b/i.test(t)&&!t.replace(/\b(?:hey\s+)?(?:kookie|pika(?:chu)?)\b/i,'').trim()){
+    log('▸ awake','sys');return;}
+  ask(t);
+}
+
+/* ============ IDENTITY SWITCH (mobile-initiated works too) ============ */
+document.getElementById('switch').onclick=async()=>{
+  const next=lastIdent==='kenpachi'?'kookie':'kenpachi';
+  try{
+    const r=await(await fetch(HUB+'/identity/set',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({identity:next,source_device:DEV})})).json();
+    log(`switch → ${next.toUpperCase()} (broadcast ${r.broadcast})`,'sys');
+  }catch(e){log('switch failed - hub offline','err');}
+};
+log('companion ready · '+DEV+' @ '+HUB,'sys');
+</script>
+</body>
+</html>

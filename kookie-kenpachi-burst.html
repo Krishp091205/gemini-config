@@ -18,6 +18,7 @@
   #kencanvas{position:fixed;inset:0;z-index:3;display:none;transform-origin:center center}
   #vig{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;
        background:radial-gradient(ellipse at center, transparent 42%, rgba(2,0,10,.92) 100%)}
+  #tint{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .2s}
   #cmd{position:fixed;left:50%;bottom:14px;transform:translateX(-50%) translateY(30px);width:min(420px,58vw);
        background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);border-radius:20px;
        color:#dfe9ff;font:12px/1 "Segoe UI",system-ui,sans-serif;letter-spacing:.08em;
@@ -63,6 +64,7 @@
   <div id="micdot">●</div>
 </div>
 <div id="vig"></div>
+<div id="tint"></div>
 <div id="flash"></div>
 <canvas id="kencanvas"></canvas>
 <div id="boot">
@@ -106,7 +108,7 @@ let klineIdx = 0;
 
 const ACCENT = {
   KOOKIE:   { col:new THREE.Color(0x36d6ff), glow:new THREE.Color(0x1899ff), particle:new THREE.Color(0xaee9ff) },
-  KENPACHI: { col:new THREE.Color(0x9a5cff), glow:new THREE.Color(0x6a2fd8), particle:new THREE.Color(0xd9c2ff) }
+  KENPACHI: { col:new THREE.Color(0x7a2ee8), glow:new THREE.Color(0x4b0082), particle:new THREE.Color(0xa06cff) }
 };
 let mode = 'KOOKIE';
 
@@ -153,14 +155,22 @@ function starTexture(){
 const glowTx = glowTexture();
 const starTx = starTexture();
 
+/* ================= PHASE 5 · ABSOLUTE GLOBAL VISUAL RULE =================
+   ORBS ONLY. NO CHARACTERS.
+   KOOKIE  = cyan/light-blue spherical energy orb   (#00CED1 / #87CEEB family)
+   KENPACHI= dark purple/violet spherical energy orb(#4B0082 / #8B00FF family)
+   NEVER: faces, eyes, mouths, limbs, clothing, humanoid/creature/robot shapes,
+   or anything resembling Pokemon or any copyrighted character.
+   Every mesh below is a sphere, torus (ring), sprite glow, or point cloud.
+   Future edits must keep both personas as abstract premium AI cores. */
 /* ============ KOOKIE · CLEAN ORB ============ */
 const kookieGroup = new THREE.Group(); scene.add(kookieGroup); kookieGroup.visible=false;
-const kBodyMat = new THREE.MeshPhysicalMaterial({
+const kCoreMat = new THREE.MeshPhysicalMaterial({
   color:0x2fc4ff, emissive:0x0a63ff, emissiveIntensity:.38,
   roughness:.16, metalness:.05, clearcoat:1, clearcoatRoughness:.22
 });
-const kBody = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 48), kBodyMat);
-kookieGroup.add(kBody);
+const kCore = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 48), kCoreMat);
+kookieGroup.add(kCore);
 const kRimMat = new THREE.ShaderMaterial({
   transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
   uniforms:{ uColor:{value:new THREE.Color(0x8fe4ff)}, uOp:{value:.9} },
@@ -175,7 +185,7 @@ const kInner = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTx, color:0x36
   transparent:true, opacity:.42, blending:THREE.AdditiveBlending, depthWrite:false}));
 kInner.scale.setScalar(2.1); kookieGroup.add(kInner);
 const kHalo = new THREE.Mesh(new THREE.TorusGeometry(1.42,.011,8,180),
-  new THREE.MeshBasicMaterial({color:0xcdf3ff, transparent:true, opacity:.55,
+  new THREE.MeshBasicMaterial({color:0xf0f8ff, transparent:true, opacity:.55,
   blending:THREE.AdditiveBlending, depthWrite:false}));
 kHalo.rotation.x=Math.PI/2.35; kookieGroup.add(kHalo);
 const SPK_N=90;
@@ -234,19 +244,18 @@ float worley(vec3 p){
 }`;
 
 const kenUniforms = {
-  uTime:{value:0}, uJag:{value:.16}, uCompress:{value:0},
+  uTime:{value:0}, uCompress:{value:0},
   uEnergy:{value:.62}, uArc:{value:0}, uHeat:{value:.4}
 };
 const kenMat = new THREE.ShaderMaterial({
   uniforms: kenUniforms,
   vertexShader: NOISE_GLSL + `
-    uniform float uTime,uJag,uCompress,uEnergy;
+    uniform float uTime,uCompress,uEnergy;
     varying vec3 vObj; varying vec3 vPos;
     void main(){
+      /* ABSOLUTE RULE: perfect sphere - plasma lives in the fragment shader only */
       vec3 p = normalize(position);
-      float n = fbm(p*2.1 + vec3(0., uTime*.05, 0.));
-      float jag = (floor(n*4.)/4. - .46);
-      vec3 sp = p*(1. + jag*uJag*(1.+uEnergy*.5))*(1.-uCompress*.3);
+      vec3 sp = p*(1.-uCompress*.3);
       vObj = p;
       vec4 mv = modelViewMatrix*vec4(sp,1.);
       vPos = mv.xyz;
@@ -263,10 +272,11 @@ const kenMat = new THREE.ShaderMaterial({
       float w1 = worley(vObj*3.4 + vec3(0., uTime*.05, uTime*.03));
       float crack = smoothstep(.20,.015,w1);
       float pulse = .62 + .38*sin(uTime*6.5 + flow*9.);
-      vec3 rockA = vec3(.045,.028,.075);
-      vec3 rockB = vec3(.115,.06,.19);
-      vec3 hotA  = vec3(.58,.16,1.);
-      vec3 hotB  = vec3(1.,.42,.98);
+      /* Phase 5 palette: black-purple core, dark purple body, violet plasma arcs */
+      vec3 rockA = vec3(.051,.0,.051);
+      vec3 rockB = vec3(.29,.0,.51);
+      vec3 hotA  = vec3(.545,.0,1.);
+      vec3 hotB  = vec3(.85,.45,1.);
       vec3 hot = mix(hotA,hotB,flow);
       vec3 col = mix(rockA,rockB,flow)*(.34+fres*1.0);
       col += hot * crack * (pulse*.55 + uArc*2.0 + uEnergy*.35) * uHeat;
@@ -277,22 +287,10 @@ const kenMat = new THREE.ShaderMaterial({
 });
 
 const kenGroup = new THREE.Group(); scene.add(kenGroup); kenGroup.visible=false;
-const kenOrb = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 5), kenMat);
+const kenOrb = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), kenMat);
 kenGroup.add(kenOrb);
 
-const SHARD_N=9;
-const shards=[];
-for(let i=0;i<SHARD_N;i++){
-  const m=new THREE.Mesh(new THREE.TetrahedronGeometry(.09+Math.random()*.1,0), kenMat);
-  const piv=new THREE.Group(); piv.rotation.set(Math.random()*6.28,Math.random()*6.28,Math.random()*6.28);
-  m.position.set(0,0,0); piv.add(m); kenGroup.add(piv);
-  shards.push({piv,mesh:m,
-    radius:1.42+Math.random()*.42, phase:Math.random()*6.28,
-    incline:(Math.random()-.5)*1.5, spin:new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(2.4),
-    k:0});
-}
-
-const coreMat = new THREE.MeshBasicMaterial({color:0xe9dbff, transparent:true, opacity:.95,
+const coreMat = new THREE.MeshBasicMaterial({color:0xc9a2ff, transparent:true, opacity:.95,
   blending:THREE.AdditiveBlending, depthWrite:false});
 const core = new THREE.Mesh(new THREE.SphereGeometry(.16, 32, 24), coreMat);
 kenGroup.add(core);
@@ -379,16 +377,40 @@ shockwave.visible=false; scene.add(shockwave);
 
 /* ======== 2D ENERGY ORB · shared by both personas ======= */
 const orb2D=(()=>{
+/* Phase 9: Performance Engine - tier scales DENSITY/RES only; Phase 5
+   palette + orb-only design remain identical across all tiers. */
+const PERF=(()=>{
+  const coarse=matchMedia('(pointer:coarse)').matches;
+  const cores=navigator.hardwareConcurrency||4;
+  const memGB=navigator.deviceMemory||8;
+  const mobile=coarse&&Math.min(innerWidth,innerHeight)<900;
+  if(mobile) return {tier:'mobile',parts:.5,lines:.5,dpr:Math.min(devicePixelRatio||1,1.5),fpsCap:30};
+  if(cores<=4||memGB<=4) return {tier:'low',parts:.7,lines:.7,dpr:Math.min(devicePixelRatio||1,1.75),fpsCap:60};
+  return {tier:'desktop',parts:1,lines:1,dpr:Math.min(devicePixelRatio||1,2),fpsCap:60};
+})();
+let fpsHist=[],fpsTier=1;
+function fpsGovernor(now){
+  fpsHist.push(now); if(fpsHist.length>40) fpsHist.shift();
+  if(fpsHist.length===40){
+    const span=(fpsHist[39]-fpsHist[0])/1000;
+    const fps=span>0?40/span:60;
+    if(fps<38&&fpsTier>.5){fpsTier=Math.round((fpsTier-.25)*100)/100;make();}
+    else if(fps>55&&fpsTier<1){fpsTier=Math.min(1,fpsTier+.25);make();}
+    fpsHist=[];
+  }
+}
 const cv=document.getElementById('kencanvas');
 const c=cv.getContext('2d');
 let W,H,CX,CY;
 let parts=[],orbits=[],sparks=[];
 let visible=false,scale=1,scaleT=1,energy=.16,persona='kookie';
+/* Phase 6 state-driven dynamics: pull(inward particles) / accel / arc(spark boost) */
+let pull=0,pullT=0,accel=0,accelT=0,arcB=0,arcBT=0;
 const PALS={
   kookie:{core:[234,252,255],bright:[127,220,255],main:[47,196,255],scan:[57,198,255],
           sizeF:.26,alphaF:.85,sparkEvery:2},
-  kenpachi:{core:[243,232,255],bright:[196,150,255],main:[138,84,255],scan:[120,66,235],
-          sizeF:.34,alphaF:1,sparkEvery:1}
+  kenpachi:{core:[178,128,255],bright:[168,90,255],main:[139,0,255],scan:[75,0,130],
+          dark:[13,0,20],sizeF:.34,alphaF:1,sparkEvery:1}
 };
 let cur={core:PALS.kookie.core.slice(),bright:PALS.kookie.bright.slice(),
          main:PALS.kookie.main.slice(),scan:PALS.kookie.scan.slice(),
@@ -403,7 +425,9 @@ function mixPal(){
 function make(){
   parts=[];orbits=[];sparks=[];
   const R=Math.min(W,H)*.34;
-  const N=persona==='kenpachi'?2800:1900;
+  /* Phase 9: density scales by device tier + fps governor; palette untouched */
+  const Q=PERF.parts*fpsTier;
+  const N=Math.round((persona==='kenpachi'?2800:1900)*Q);
   for(let i=0;i<N;i++){
     parts.push({theta:Math.random()*Math.PI*2,
       phi:Math.acos(2*Math.random()-1),
@@ -429,7 +453,7 @@ function make(){
   }
 }
 function resize(){
-  const dpr=Math.min(devicePixelRatio||1,2);
+  const dpr=PERF.dpr;   /* Phase 9: tier-scaled resolution */
   W=innerWidth;H=innerHeight;
   cv.width=W*dpr;cv.height=H*dpr;
   cv.style.width=W+'px';cv.style.height=H+'px';
@@ -472,11 +496,13 @@ function draw(ts){
   }
   c.restore();
   c.save();
+  pull+=(pullT-pull)*.06; accel+=(accelT-accel)*.08; arcB+=(arcBT-arcB)*.08;
   for(const p of parts){
-    p.theta+=p.speed;
-    const x3=p.radius*Math.sin(p.phi)*Math.cos(p.theta);
-    const z3=p.radius*Math.sin(p.phi)*Math.sin(p.theta);
-    const y3=p.radius*Math.cos(p.phi);
+    p.theta+=p.speed*(1+accel*2.2);
+    const rr=Math.max(E*.1,p.radius*(1-pull*.3));
+    const x3=rr*Math.sin(p.phi)*Math.cos(p.theta);
+    const z3=rr*Math.sin(p.phi)*Math.sin(p.theta);
+    const y3=rr*Math.cos(p.phi);
     const per=1+z3/(E*3);
     const depth=(z3+E)/(E*2);
     const col=[cur.main[0]+(cur.bright[0]-cur.main[0])*depth,
@@ -516,7 +542,7 @@ function draw(ts){
     if(si%cur.sparkEvery) continue;
     const x=CX+Math.cos(s.angle)*s.radius,y=CY+Math.sin(s.angle)*s.radius;
     const x2=x+Math.cos(s.angle)*s.length,y2=y+Math.sin(s.angle)*s.length;
-    const al=Math.max(0,.1+Math.sin(ts*.01+s.life*20)*.3)*AF*(0.5+energy*.9);
+    const al=Math.min(1,Math.max(0,.1+Math.sin(ts*.01+s.life*20)*.3)*AF*(0.5+energy*.9)*(1+arcB*1.8));
     if(al<=0.01) continue;
     c.strokeStyle=rgba(cur.bright,al);
     c.lineWidth=Math.random()*1.5;
@@ -549,12 +575,28 @@ function draw(ts){
   vg.addColorStop(1,'rgba(0,0,0,.92)');
   c.fillStyle=vg;c.fillRect(0,0,W,H);
 }
-(function raf(){ requestAnimationFrame(raf); if(visible) draw(performance.now()); })();
+(function raf(){
+  requestAnimationFrame(raf);
+  const now=performance.now();
+  fpsGovernor(now);
+  /* Phase 9: mobile tier caps at 30fps for power efficiency */
+  if(PERF.fpsCap<60){
+    if(!raf._last) raf._last=now;
+    if(now-raf._last < 1000/PERF.fpsCap) return;
+    raf._last=now;
+  }
+  if(visible) draw(now);
+})();
 return{
   show(v){ visible=v; cv.style.display=v?'block':'none'; },
   setScale(s){ scaleT=s; },
   setEnergy(e){ energy=Math.max(0,Math.min(1,e)); },
-  setPersona(p){ if(persona!==p){ persona=p; cur.sparkEvery=PALS[p].sparkEvery; make(); } },
+  setPersona(p,instant){ if(persona!==p){ persona=p; cur.sparkEvery=PALS[p].sparkEvery;
+    if(instant){ for(const k of ['core','bright','main','scan']) cur[k]=PALS[p][k].slice(); }
+    make(); } },
+  setPull(v){ pullT=Math.max(0,Math.min(1,v)); },
+  setAccel(a){ accelT=Math.max(0,Math.min(1,a)); },
+  setSparks(v){ arcBT=Math.max(0,Math.min(1,v)); },
   get persona(){ return persona; }
 };
 })();
@@ -573,7 +615,16 @@ async function synthesizeLinePersona(text,persona){
   const ab = await res.arrayBuffer();
   return await getCtx().decodeAudioData(ab);
 }
-let talking=false;
+let talking=false, masterAnalyser=null, voiceLevel=0;
+/* Phase 6: live amplitude analysis every 50ms -> orb pulse intensity */
+setInterval(()=>{
+  if(masterAnalyser && talking){
+    const buf=new Uint8Array(masterAnalyser.fftSize);
+    masterAnalyser.getByteTimeDomainData(buf);
+    let sum=0; for(let i=0;i<buf.length;i++){ const v=(buf[i]-128)/128; sum+=v*v; }
+    voiceLevel += ((Math.min(1,Math.sqrt(sum/buf.length)*3.4)) - voiceLevel)*.55;
+  } else { voiceLevel*=.78; }
+},50);
 function playFromCore(buffer, muffledOpen){
   return new Promise(resolve=>{
     const ctx=getCtx(); const t0=ctx.currentTime;
@@ -589,7 +640,9 @@ function playFromCore(buffer, muffledOpen){
     const gain=ctx.createGain();
     gain.gain.setValueAtTime(0.0001,t0);
     gain.gain.exponentialRampToValueAtTime(1.0,t0+.07);
-    src.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
+    src.connect(filt); filt.connect(gain);
+    if(!masterAnalyser){ masterAnalyser=ctx.createAnalyser(); masterAnalyser.fftSize=512; masterAnalyser.smoothingTimeConstant=.25; }
+    gain.connect(masterAnalyser); masterAnalyser.connect(ctx.destination);
     talking=true;
     src.onended=()=>{ if(!src.__more) talking=false; resolve(); };
     src.start(t0);
@@ -609,6 +662,7 @@ function splitParts(text){
 async function speakPersona(text,persona){
   const parts=splitParts(text);
   if(!parts.length) return true;
+  setOrbState('SPEAKING');
   try{
     if(parts.length===1){
       playFromCore(await synthesizeLinePersona(parts[0],persona),false);
@@ -623,6 +677,7 @@ async function speakPersona(text,persona){
         await p;
       }
     }
+    if(orbState==='SPEAKING') setOrbState('IDLE');
     setState(PERSONA_STATE[mode]);
     return true;
   }catch(e){
@@ -642,9 +697,74 @@ async function kookieChirp(text){
 }
 
 const PERSONA_STATE = { KOOKIE:'CLEAN CORE · STABLE', KENPACHI:'VIOLET CORE · ARMED' };
+
+/* ============ ORB STATE ENGINE (Phase 6) ============
+   State reflects Main Brain broadcasts (/voice/orb-state) plus local
+   subsystem events (mic, command pipeline, playback). No decorative timers. */
+const OrbStates={
+  IDLE:'System waiting for input',
+  LISTENING:'Actively capturing voice/input',
+  THINKING:'Processing user request',
+  PROCESSING:'Executing task / calling agents',
+  EXECUTING:'Agent/tool running',
+  SPEAKING:'AI is responding',
+  SUCCESS:'Task completed successfully',
+  ERROR:'Error occurred',
+  SWITCHING:'Identity switch mid-animation',
+  SECURITY:'Security event triggered'
+};
+let orbState='IDLE', orbStateUntil=0;
+let successFlash=0, errorTint=0, securityAura=0;
+function setOrbState(s,ttlMs){
+  if(!OrbStates[s]) return false;
+  orbState=s;
+  orbStateUntil=(ttlMs&&s!=='IDLE'&&s!=='SWITCHING')?(performance.now()+ttlMs):0;
+  if(s==='SUCCESS') successFlash=performance.now()+900;
+  if(s==='ERROR') errorTint=performance.now()+2200;
+  if(s==='SECURITY') { securityAura=performance.now()+(ttlMs||6000); securityAlertSfx(); }
+  if(s==='IDLE') setState(PERSONA_STATE[mode]);
+  else if(!trans) setState('STATE · '+s+' · '+OrbStates[s].toUpperCase());
+  return true;
+}
+/* Main Brain broadcast poll - authoritative for SECURITY and lifecycle resets */
+setInterval(async()=>{
+  let s='';
+  try{
+    const r=await fetch(VOICE_ENGINE+'/voice/orb-state',{signal:AbortSignal.timeout(1500)});
+    s=String(((await r.json()).state)||'').toUpperCase();
+  }catch(e){ return; }
+  if(!OrbStates[s] || trans) return;
+  if(s==='SECURITY'){
+    if(performance.now()>securityAura-500) setOrbState('SECURITY',8000);
+    return;
+  }
+  if(orbState==='IDLE' && ['THINKING','PROCESSING','EXECUTING'].includes(s)) setOrbState(s,5000);
+  else if(['THINKING','PROCESSING','EXECUTING','SECURITY'].includes(orbState) && s==='IDLE'
+          && performance.now()>=orbStateUntil) setOrbState('IDLE');
+},700);
+window.ORB_STATE_SET=setOrbState;
+
+/* Phase 8: security alert sound (two rising beeps) - orb-only UI */
+function securityAlertSfx(){
+  try{
+    const ctx=getCtx(), t0=ctx.currentTime;
+    for(let i=0;i<2;i++){
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.type='square';
+      o.frequency.setValueAtTime(620,t0+i*.22);
+      o.frequency.linearRampToValueAtTime(880,t0+i*.22+.14);
+      g.gain.setValueAtTime(.0001,t0+i*.22);
+      g.gain.exponentialRampToValueAtTime(.12,t0+i*.22+.03);
+      g.gain.exponentialRampToValueAtTime(.0001,t0+i*.22+.18);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t0+i*.22); o.stop(t0+i*.22+.2);
+    }
+  }catch(e){}
+}
 const nameEl=document.getElementById('name'), stateEl=document.getElementById('state'),
       flashEl=document.getElementById('flash'), vigEl=document.getElementById('vig'),
       cmdEl=document.getElementById('cmd'), micdot=document.getElementById('micdot'),
+      tintEl=document.getElementById('tint'),
       hudEl=document.getElementById('hud'),
       bootEl=document.getElementById('boot'), bfillEl=document.getElementById('bfill'),
       blogEl=document.getElementById('blog');
@@ -653,7 +773,7 @@ function setState(s){ stateEl.textContent=s; }
 
 let lastInteraction = performance.now()+9000;
 const IDLE_LINES = {
-  KOOKIE:['Pika? Still there?','Just humming here~ all cozy!','Blink twice if you need me!'],
+  KOOKIE:['Still here if you need me.','All calm and steady.','Ready when you are.'],
   KENPACHI:['Still watching.','The core hums. Impatient.','Whenever you\'re ready.']
 };
 function poke(){ lastInteraction = performance.now(); }
@@ -662,6 +782,7 @@ async function handleCommand(text){
   text=(text||'').trim(); if(!text) return;
   poke();
   setState(`THINKING · ${text.toUpperCase().slice(0,26)}`);
+  setOrbState('THINKING');
   let brain;
   try{
     const r=await fetch(VOICE_ENGINE+'/voice/chat',{
@@ -672,18 +793,21 @@ async function handleCommand(text){
 
   if(brain.type==='agent'){
     setState(`AGENT · ${brain.agent}`);
+    setOrbState('EXECUTING');
     let out;
     try{
       const r=await fetch(VOICE_ENGINE+'/voice/agents/run',{
         method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({agent:brain.agent,arg:brain.arg})});
+        body:JSON.stringify({agent:brain.agent,arg:brain.arg,persona:mode.toLowerCase()})});
       out=await r.json();
     }catch(e){ out={ok:false,message:'AGENT RING OFFLINE'}; }
     const msg=out.message||(out.ok?'Agent ready.':'AGENT FAILED');
     setState(`${brain.agent} · ${(out.ok?'READY':'FAILED')}`);
+    setOrbState(out.ok?'SUCCESS':'ERROR',2000);
     if(mode==='KENPACHI'){ await kenpachiSay(msg); }
-    else { await kookieSay(msg); kookieChirp('Squad deployed!'); }
+    else { await kookieSay(msg); kookieChirp('Team engaged.'); }
   } else if(brain.type==='action'){
+    setOrbState('PROCESSING');
     let out;
     try{
       const res=await fetch(BRIDGE+'/',{method:'POST',headers:{'Content-Type':'application/json'},
@@ -691,15 +815,19 @@ async function handleCommand(text){
       out=await res.json();
     }catch(e){ out={ok:false,msg:'BRIDGE OFFLINE'}; }
     setState(out.msg||(out.ok?'DONE':'FAILED'));
+    setOrbState(out.ok?'SUCCESS':'ERROR',2000);
     if(mode==='KENPACHI'){ await kenpachiSay(out.msg); }
-    else if(out.ok){ kookieChirp('Yay! Done!'); }
+    else if(out.ok){ kookieChirp('All done.'); }
   } else {
     const reply=brain.reply||'...';
     setState(reply.toUpperCase());
     if(mode==='KENPACHI'){ await kenpachiSay(reply); }
     else { await kookieSay(reply); }
   }
-  setTimeout(()=>{ if(!trans && stateEl.textContent!==PERSONA_STATE[mode]) setState(PERSONA_STATE[mode]); },3500);
+  setTimeout(()=>{
+    if(!trans && stateEl.textContent!==PERSONA_STATE[mode]) setState(PERSONA_STATE[mode]);
+    if(['SUCCESS','ERROR','THINKING','PROCESSING','EXECUTING'].includes(orbState)) setOrbState('IDLE');
+  },3500);
 }
 cmdEl.addEventListener('keydown',e=>{
   e.stopPropagation();
@@ -709,7 +837,11 @@ cmdEl.addEventListener('keydown',e=>{
 
 let recog=null, micLive=false;
 let awakeUntil=performance.now();
-const WAKE_RE=/\b(?:hey\s+)?(?:kookie|pika(?:chu)?|kenpachi)\b/i;
+const WAKE_RE=/\b(?:hey\s+)?(?:kookie|pika(?:chu)?)\b/i;
+const KOOKIE_WAKE_RE=/\b(?:hey\s+)?(?:kookie|pika(?:chu)?)\b/i;
+/* KENPACHI never activates passively - only via this explicit command,
+   the Space/click UI control, or an authorized system trigger. */
+const KEN_SWITCH_RE=/\b(?:switch(?:\s+to)?|activate|enable|engage)(?:\s+(?:to|the))?\s+(?:kenpachi|advanced(?:\s+mode)?)(?:\s+mode)?\b/i;
 function wakeGate(text){
   const now=performance.now();
   if(WAKE_RE.test(text)){ awakeUntil=now+22000; return true; }
@@ -723,22 +855,35 @@ function toggleMic(){
   if(!SR){ setState('SPEECH INPUT NOT SUPPORTED'); return; }
   if(micLive){ recog&&recog.stop(); return; }
   recog=new SR(); recog.lang='en-IN'; recog.interimResults=false; recog.continuous=true;
-  recog.onstart=()=>{ micLive=true; micdot.classList.add('live'); setState('LISTENING'); };
-  recog.onend=()=>{ micLive=false; micdot.classList.remove('live'); setState(PERSONA_STATE[mode]); };
+  recog.onstart=()=>{ micLive=true; micdot.classList.add('live'); setState('LISTENING'); setOrbState('LISTENING'); };
+  recog.onend=()=>{ micLive=false; micdot.classList.remove('live'); if(orbState==='LISTENING') setOrbState('IDLE'); setState(PERSONA_STATE[mode]); };
   recog.onerror=(ev)=>{ if(ev.error==='not-allowed') setState('MIC BLOCKED · ALLOW ACCESS'); };
   recog.onresult=(ev)=>{
     const t=ev.results[ev.results.length-1][0].transcript;
+    /* KENPACHI: explicit activation only - "switch to kenpachi" / "activate advanced mode" */
+    if(KEN_SWITCH_RE.test(t)){
+      poke(); awakeUntil=performance.now()+22000;
+      if(mode!=='KENPACHI' && !trans){ setState('ADVANCED MODE · ENGAGING'); startTransform(); }
+      return;
+    }
     if(!wakeGate(t)) return;
+    if(KOOKIE_WAKE_RE.test(t)){
+      if(mode!=='KOOKIE' && !trans){ startTransform(); return; }
+      const kcmd=t.replace(WAKE_RE,'').replace(/^[\s,.!?]+|[\s,.!?]+$/g,'').trim();
+      if(kcmd){ handleCommand(kcmd); return; }
+      poke(); kookieChirp('Hi there! What can I help you with?');
+      setState("LISTENING · I'M AWAKE"); return;
+    }
     const cmd=t.replace(WAKE_RE,'').replace(/^[\s,.!?]+|[\s,.!?]+$/g,'').trim();
     if(cmd) handleCommand(cmd);
-    else { poke(); setState(mode==='KOOKIE'?'LISTENING · I\'M AWAKE':'LISTENING · SPEAK'); }
+    else { poke(); setState(mode==='KOOKIE'?"LISTENING · I'M AWAKE":'LISTENING · SPEAK'); }
   };
   try{ recog.start(); }catch(e){ micLive=false; }
 }
 
 async function speak(){
   if(mode==='KOOKIE'){
-    kookieChirp('Pi! Pi! I am right here!');
+    kookieChirp('Hi there! What can I help you with?');
   } else {
     await kenpachiSay(KENPACHI_LINES[(klineIdx++)%KENPACHI_LINES.length]);
   }
@@ -751,7 +896,9 @@ const sim = { energy:.62, kick:0, spinBoost:0 };
 async function startTransform(){
   if(trans) return;
   const dir = (mode==='KOOKIE') ? 1 : -1;
-  trans = { t:0, dir, boomed:false, laughBuf:null, laughPlayed:false, turnPlayed:false, turnBuf:null };
+  trans = { t:0, dir, boomed:false, laughBuf:null };
+  setOrbState('SWITCHING');
+  transitionSfx(dir);
 
   if(dir===1){
     setState('CORE COMPRESSION · ENERGY DRAW');
@@ -759,6 +906,30 @@ async function startTransform(){
   } else {
     setState('PURGING BROKEN CORE');
   }
+}
+
+/* Phase 6: synthesized sci-fi energy transition SFX (no external assets) */
+function transitionSfx(dir){
+  try{
+    const ctx=getCtx(), t0=ctx.currentTime, dur=dir===1?2.0:1.6;
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.type=dir===1?'sawtooth':'sine';
+    o.frequency.setValueAtTime(dir===1?90:760,t0);
+    o.frequency.exponentialRampToValueAtTime(dir===1?720:110,t0+dur);
+    g.gain.setValueAtTime(.0001,t0);
+    g.gain.exponentialRampToValueAtTime(dir===1?.16:.11,t0+dur*.72);
+    g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0+dur+.05);
+    if(dir===1){ /* implosion burst layer */
+      const len=Math.floor(ctx.sampleRate*.5), b=ctx.createBuffer(1,len,ctx.sampleRate), d=b.getChannelData(0);
+      for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
+      const nb=ctx.createBufferSource(); nb.buffer=b;
+      const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1300; bp.Q.value=.8;
+      const ng=ctx.createGain(); ng.gain.value=.14;
+      nb.connect(bp); bp.connect(ng); ng.connect(ctx.destination);
+      nb.start(t0+dur*.62);
+    }
+  }catch(e){}
 }
 
 function doBoomEffects(dir){
@@ -774,13 +945,14 @@ function doBoomEffects(dir){
     orb2D.setPersona('kenpachi');
     orb2D.setScale(.55);
     ringGlow=1;
-    if(trans.laughBuf){ trans.laughPlayed=true; playFromCore(trans.laughBuf,true); }
-    else { kenpachiSay(LINE_LAUGH); }
+    /* Phase 6: "Hehehe..." -> 1.1s pause -> "Finally... my turn." */
+    const sayTurn=()=>setTimeout(()=>{ if(mode==='KENPACHI' && !trans) kenpachiSay(LINE_TURN); },1100);
+    if(trans.laughBuf){ const lb=trans.laughBuf; trans.laughBuf=null; playFromCore(lb,true).then(sayTurn); }
+    else { kenpachiSay(LINE_LAUGH).then(sayTurn); }
   } else {
     mode='KOOKIE'; setName('KOOKIE');
     orb2D.setPersona('kookie');
     orb2D.setScale(.62);
-    kookieChirp('Eek! Okay okay, cutie mode back on!');
   }
 }
 
@@ -796,6 +968,14 @@ function loop(){
   const dt=Math.min((nowMs-lastNow)/1000,.05); lastNow=nowMs;
   const t=nowMs/1000;
 
+  /* ---- Phase 6: orb state engine tick ---- */
+  if(orbStateUntil && nowMs>orbStateUntil && !['IDLE','SWITCHING','LISTENING','SPEAKING'].includes(orbState)) setOrbState('IDLE');
+  if(successFlash && nowMs>successFlash) successFlash=0;
+  if(errorTint && nowMs>errorTint) errorTint=0;
+  if(securityAura && nowMs>securityAura){ securityAura=0; if(orbState==='SECURITY') setOrbState('IDLE'); }
+  const stBase={IDLE:.18,LISTENING:.46,THINKING:.4,PROCESSING:.52,EXECUTING:.58,SPEAKING:.44,
+                SUCCESS:.44,ERROR:.34,SWITCHING:.7,SECURITY:.6}[orbState]??.18;
+
   let vignette=0;
   let kookieScale=1, kenScale=1;
   let kEmissive=.55, kSpin=.25, panic=0;
@@ -807,8 +987,9 @@ function loop(){
     trans.t+=dt;
     const u=trans.t;
     if(trans.dir===1){
-      if(u<4.5){
-        const c=easeIO(clamp01(u/4.5));
+      /* Phase 6 retime: 1.5s compression + 0.5s critical + 1.0s settle = ~3s */
+      if(u<1.5){
+        const c=easeIO(clamp01(u/1.5));
         kookieScale=1-.62*c;
         orb2D.setScale(Math.max(.3,kookieScale));
         orb2D.setEnergy(.16+c*.85);
@@ -816,8 +997,8 @@ function loop(){
         vignette=c*.26;
         bloomTarget=.5+c*.7;
         setName('KOOKIE'); setState('CORE COMPRESSION · ENERGY DRAW');
-      } else if(u<5.5){
-        const c=(u-4.5)/1.0;
+      } else if(u<2.0){
+        const c=(u-1.5)/0.5;
         kookieScale=1-.62*(.82+c*.18);
         orb2D.setScale(Math.max(.28,kookieScale));
         orb2D.setEnergy(.95+c*.05);
@@ -826,12 +1007,9 @@ function loop(){
         bloomTarget=1.2+c*.8;
         setState('CRITICAL MASS');
       } else {
-        if(!trans.boomed){
-          trans.boomed=true; doBoomEffects(1);
-          synthesizeLinePersona(LINE_TURN,'kenpachi').then(b=>{ if(trans) trans.turnBuf=b; }).catch(()=>{});
-        }
-        const s=u-5.5;
-        const settle=easeO(clamp01(s/2.2));
+        if(!trans.boomed){ trans.boomed=true; doBoomEffects(1); }
+        const s=u-2.0;
+        const settle=easeO(clamp01(s/0.9));
         kenScale=.55+.45*settle + Math.sin(settle*Math.PI)*.12;
         sim.energy=Math.max(.62, 2.6-s*.6);
         orb2D.setScale(kenScale);
@@ -840,15 +1018,13 @@ function loop(){
         shake=Math.max(0,shake-dt*.11);
         vignette=Math.max(0,.68-s*.34);
         bloomTarget=Math.max(.7, 1.6-s*.45);
-        if(settle>.97 && !trans.turnPlayed && trans.turnBuf){
-          trans.turnPlayed=true;
-          setTimeout(()=>{ if(mode==='KENPACHI') playFromCore(trans.turnBuf,false).then(()=>setState(PERSONA_STATE.KENPACHI)); },420);
-        }
-        if(s>2.5){ trans=null; sim.energy=.62; setState(PERSONA_STATE.KENPACHI); }
+        if(s>1.0){ trans=null; sim.energy=.62; setState(PERSONA_STATE.KENPACHI);
+                   if(orbState==='SWITCHING') setOrbState('IDLE'); }
       }
     } else {
-      if(u<1.7){
-        const c=easeIO(clamp01(u/1.7));
+      /* Phase 6 retime: 1.2s revert + 1.0s settle = ~2.2s */
+      if(u<1.2){
+        const c=easeIO(clamp01(u/1.2));
         kenScale=1-.45*c;
         orb2D.setScale(Math.max(.4,kenScale));
         orb2D.setEnergy(.55+c*.45);
@@ -856,8 +1032,8 @@ function loop(){
         setState('REVERTING TO CLEAN CORE');
       } else {
         if(!trans.boomed){ trans.boomed=true; doBoomEffects(-1); }
-        const s=u-1.7;
-        const settle=easeO(clamp01(s/1.3));
+        const s=u-1.2;
+        const settle=easeO(clamp01(s/1.0));
         kookieScale=.62+.38*settle+Math.sin(settle*Math.PI)*.1;
         orb2D.setScale(kookieScale);
         orb2D.setEnergy(.16+Math.max(0,.6-s*.3));
@@ -865,26 +1041,40 @@ function loop(){
         shake=Math.max(0,shake-dt*.12);
         vignette=Math.max(0,.32-s*.4);
         bloomTarget=Math.max(.5, 1.2-s*.45);
-        if(s>3.4){ trans=null; sim.energy=.62; setState(PERSONA_STATE.KOOKIE); }
+        if(s>1.0){ trans=null; sim.energy=.62; setState(PERSONA_STATE.KOOKIE);
+                   if(orbState==='SWITCHING') setOrbState('IDLE');
+                   kookieChirp('Welcome back!'); }
       }
     }
   } else {
     const kenActive = (mode==='KENPACHI');
     if(kenActive){
       kenScale=1;
-      orb2D.setEnergy(.55+.1*Math.sin(t*2.3));
+      orb2D.setEnergy(Math.max(.55,stBase)+.1*Math.sin(t*2.3)+(talking?voiceLevel*.3:0));
       rageTimer-=dt;
       if(rageTimer<=0){ shake=Math.max(shake,.005+Math.random()*.004); rageTimer=.5+Math.random()*.9; }
       sim.energy += (.62+Math.sin(t*2.3)*.08-sim.energy)*.05;
       bloomTarget=.7;
     } else {
-      const talkPulse=talking?(.03+Math.sin(t*14)*.025):0;
+      /* Phase 6: voice-synced pulse + state-driven energy */
+      const talkPulse=talking?(.02+voiceLevel*.07+Math.sin(t*14)*(.018+voiceLevel*.03)):0;
       kookieScale=1+talkPulse+Math.sin(t*2.2)*.014;
-      orb2D.setEnergy((talking?.45:.15)+Math.sin(t*2.2)*.03);
+      let eE=stBase+Math.sin(t*2.2)*.03+(talking?(.1+voiceLevel*.45):0);
+      if(orbState==='SECURITY') eE+=.22+.18*Math.sin(t*12);
+      if(orbState==='LISTENING') eE+=.1+.06*Math.abs(Math.sin(t*3));
+      orb2D.setEnergy(Math.min(1,eE));
       orb2D.setScale(kookieScale);
       bloomTarget=.5;
     }
   }
+
+  /* Phase 6: state -> particle dynamics (inward pull / accel / arc boost) */
+  orb2D.setPull((!trans && orbState==='LISTENING')?1:0);
+  const accMap={THINKING:.45,PROCESSING:.65,EXECUTING:1,SECURITY:.75};
+  orb2D.setAccel(trans?0:(accMap[orbState]||0));
+  orb2D.setSparks((!trans && ['THINKING','EXECUTING','SECURITY'].includes(orbState)
+                   && (mode==='KENPACHI' || orbState==='SECURITY'))?1:0);
+  if(!trans && orbState==='EXECUTING' && Math.random()<dt*1.6) sim.kick=Math.min(1,sim.kick+.4);
 
   /* ---- ORB apply ---- */
   const activeScale=(mode==='KENPACHI'?kenScale:kookieScale)*(1+sim.kick*.22);
@@ -908,7 +1098,9 @@ function loop(){
   const ringTgt=ringGlow*.55;
   ringGlow=Math.max(0,ringGlow-dt*.28);
   rings.forEach(r=>{
-    r.rotateOnAxis(r.userData.axis, dt*r.userData.speed*(1+sim.spinBoost*2.2));
+    const spinF=(mode==='KENPACHI')?1.75:1; /* Phase 5: KENPACHI rings rotate faster */
+    const stSpin=(orbState==='PROCESSING'||orbState==='EXECUTING')?1.7:(orbState==='SECURITY'?2.1:(orbState==='THINKING'?1.25:1));
+    r.rotateOnAxis(r.userData.axis, dt*r.userData.speed*spinF*stSpin*(1+sim.spinBoost*2.2));
     r.material.opacity+=(ringTgt-r.material.opacity)*.06;
   });
 
@@ -918,11 +1110,21 @@ function loop(){
     if(waveMat.uniforms.uOp.value<=0) shockwave.visible=false;
   }
 
+  /* Phase 6: state tint overlay (ERROR red / SECURITY warning aura / SUCCESS white) */
+  {
+    let op=0, col='rgba(255,70,50,.32)';
+    if(errorTint){ op=.9; }
+    else if(securityAura){ op=.5+.32*Math.sin(t*11); col='rgba(255,60,95,.42)'; }
+    else if(successFlash){ op=.5*Math.max(0,(successFlash-nowMs)/900); col='rgba(238,248,255,.5)'; }
+    tintEl.style.background=`radial-gradient(ellipse at center, transparent 34%, ${col} 100%)`;
+    tintEl.style.opacity=op.toFixed(3);
+  }
   vigEl.style.opacity=vignette.toFixed(3);
   camera.position.x=(Math.random()-.5)*(shake+(mode==='KENPACHI'&&!trans?.0022:0));
   camera.position.y=(Math.random()-.5)*(shake+(mode==='KENPACHI'&&!trans?.0022:0));
   camera.lookAt(0,0,0);
 
+  if(successFlash) bloomTarget+=.45;
   bloom.strength+=(bloomTarget-bloom.strength)*.06;
   composer.render();
 }
@@ -950,6 +1152,7 @@ async function check(url,opt,label,okTxt,failTxt){
             'AGENT RING','4 AGENTS ONLINE','AGENTS UNREACHABLE');
   fill(84); blog('LOADING PERSONA MATRIX …'); await new Promise(r=>setTimeout(r,420));
   blog('CORE READY','ok'); fill(100);
+  setOrbState('IDLE');
   await new Promise(r=>setTimeout(r,380));
   bootEl.classList.add('off');
   hudEl.classList.add('on'); cmdEl.classList.add('on');
@@ -981,6 +1184,21 @@ addEventListener('resize',()=>{
 
 setName('KOOKIE');
 orb2D.show(true); orb2D.setScale(1);
+
+/* Phase 5 review hooks: open with #kenpachi / #kookie to boot straight into a persona */
+(function(){
+  const h=(location.hash||'').toLowerCase();
+  if(h.includes('kenpachi')){
+    mode='KENPACHI'; setName('KENPACHI'); orb2D.setPersona('kenpachi',true); orb2D.setEnergy(.55);
+    setState(PERSONA_STATE.KENPACHI);
+    /* snap ambient 3D tint too - no slow lerp on direct persona boot */
+    pUniforms.uCol.value.copy(ACCENT.KENPACHI.particle);
+    for(const g of glows) g.material.color.copy(ACCENT.KENPACHI.glow);
+  }
+  let gl='no'; try{ const t=document.createElement('canvas');
+    gl=(t.getContext('webgl2')||t.getContext('webgl'))?'yes':'no'; }catch(e){ gl='err'; }
+  document.title='MODE:'+mode+' WEBGL:'+gl;
+})();
 </script>
 </body>
 </html>

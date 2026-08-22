@@ -1,9 +1,9 @@
 {
   "mcpServers": {
     "omniroute": {
-      "command": "omniroute",
+      "command": "node",
       "args": [
-        "--mcp"
+        "c:\\Users\\Krish\\.gemini\\config\\omniroute-mcp-bridge.mjs"
       ],
       "env": {
         "OMNIROUTE_API_KEY": "sk-f4f477ed0b9bb0da-975972-c85bf308",

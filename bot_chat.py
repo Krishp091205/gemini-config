@@ -91,8 +91,13 @@ def main() -> int:
                 persona = want
                 print(GRN + f"switched to {persona.upper()}" + RST)
                 if not muted:
-                    speak("Finally. My turn." if persona == "kenpachi"
-                          else "Hi hi! Kookie back!", persona)
+                    if persona == "kenpachi":
+                        try:
+                            post(BASE + "/voice/activate", {}, timeout=300)
+                        except Exception:
+                            speak("Hehehe... Finally... my turn.", persona)
+                    else:
+                        speak("Hi there! Kookie's back. What can I help you with?", persona)
             else:
                 print(RED + "usage: /mode kookie|kenpachi" + RST)
             continue

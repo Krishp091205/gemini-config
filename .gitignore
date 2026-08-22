@@ -18,6 +18,9 @@ tmp/
 # Build artifacts & huge binaries
 node_modules/
 crashes/
+__pycache__/
+*.pyc
+antigravity-ide/brain/
 
 # OS junk
 Thumbs.db

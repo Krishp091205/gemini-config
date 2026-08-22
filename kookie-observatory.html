@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KOOKIE/KENPACHI · Observatory</title>
+<style>
+:root{--acc:#2fc4ff;--bg:#04070f;--panel:#081120;--line:#12283f;--txt:#cfe6f2;--dim:#5d7d92;
+      --ok:#3ddc84;--warn:#ffb454;--bad:#ff5d5d}
+body.ken{--acc:#a06cff;--panel:#0e0a1a;--line:#2a1a4a;--txt:#e4d9ff;--dim:#7d6b9e}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,monospace}
+body{background:var(--bg);color:var(--txt);padding:16px;font-size:13px}
+h1{font-size:15px;letter-spacing:.18em;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+h2{font-size:11px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;
+   border-bottom:1px solid var(--line);padding-bottom:5px;margin-bottom:9px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px}
+.row{display:flex;justify-content:space-between;padding:3px 0;font-size:12.5px}
+.k{color:var(--dim)}.v{text-align:right}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+canvas.mini{width:100%;height:44px;display:block;margin-top:4px}
+#idOrbWrap{width:110px;height:110px;margin:4px auto 8px}
+#threat{font-weight:700;letter-spacing:.1em}
+ul{list-style:none;max-height:150px;overflow-y:auto;font-size:11.5px}
+li{padding:2.5px 0;border-bottom:1px dashed var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:5px;background:#0b1626;border-radius:3px;overflow:hidden;margin-top:3px}
+.bar>i{display:block;height:100%;background:var(--acc);width:0%}
+.pill{display:inline-block;padding:2px 9px;border-radius:10px;border:1px solid var(--acc);
+      color:var(--acc);font-size:11px;margin:2px}
+#consistency .ok,#consistency .viol{font-size:12px}
+#updated{color:var(--dim);font-size:10.5px;margin-left:auto;letter-spacing:.05em}
+</style>
+</head>
+<body>
+<h1>◉ OBSERVATORY <span id="updated"></span></h1>
+
+<div class="grid">
+  <!-- MAIN STATUS -->
+  <section class="panel">
+    <h2>Main Status</h2>
+    <div id="idOrbWrap"><canvas id="idOrb" width="220" height="220" style="width:110px;height:110px"></canvas></div>
+    <div class="row"><span class="k">Active Identity</span><span class="v" id="identity">—</span></div>
+    <div class="row"><span class="k">Orb State (Phase 6)</span><span class="v" id="orbState">—</span></div>
+    <div class="row"><span class="k">System Health</span><span class="v" id="health">—</span></div>
+    <div class="row"><span class="k">Consistency</span><span class="v" id="consistPill">—</span></div>
+  </section>
+
+  <!-- MODEL & ROUTING -->
+  <section class="panel">
+    <h2>Model &amp; Routing</h2>
+    <div class="row"><span class="k">Primary Model</span><span class="v" id="curModel">—</span></div>
+    <div class="row"><span class="k">Ollama Local</span><span class="v" id="ollama">—</span></div>
+    <div class="row k" style="justify-content:flex-start;gap:6px;flex-wrap:wrap">
+      Fallback Chain: <span id="chain"></span></div>
+    <div class="row"><span class="k">Credentials Present</span><span class="v" id="creds">none</span></div>
+    <div class="row"><span class="k">Last Router Event</span><span class="v" id="lastRouter">—</span></div>
+  </section>
+
+  <!-- AGENT ACTIVITY -->
+  <section class="panel">
+    <h2>Agent Activity</h2>
+    <div id="agentBars"></div>
+    <div class="row k" style="margin-top:6px">Factory creations:</div>
+    <ul id="factory"></ul>
+    <div class="row k">Recent tasks:</div>
+    <ul id="tasks"></ul>
+    <div class="row k">Agent errors:</div>
+    <ul id="agErrs"></ul>
+  </section>
+
+  <!-- MEMORY & CONFIG -->
+  <section class="panel">
+    <h2>Memory &amp; Configuration</h2>
+    <div class="row"><span class="k">Language / TZ</span><span class="v" id="prefs">—</span></div>
+    <div class="row"><span class="k">Response Style</span><span class="v" id="style">shared/ident-specific</span></div>
+    <div class="row"><span class="k">Permission Levels</span><span class="v" id="perms">std=1 · elev≤2 · L3=confirm-only</span></div>
+    <div class="row"><span class="k">Device Sync</span><span class="v" id="devsync">—</span></div>
+    <canvas class="mini" id="memGraph"></canvas>
+  </section>
+
+  <!-- SECURITY -->
+  <section class="panel">
+    <h2>Security</h2>
+    <div class="row"><span class="k">Threat Level</span><span class="v" id="threat">—</span></div>
+    <div class="row"><span class="k">Failed Logins (recent)</span><span class="v" id="fails">0</span></div>
+    <div class="row"><span class="k">Lock Status</span><span class="v" id="lockst">open</span></div>
+    <ul id="secEvents"></ul>
+  </section>
+
+  <!-- PERFORMANCE -->
+  <section class="panel">
+    <h2>Performance</h2>
+    <div class="row"><span class="k">CPU</span><span class="v" id="cpuV">—%</span></div><div class="bar"><i id="cpuBar"></i></div>
+    <canvas class="mini" id="cpuGraph"></canvas>
+    <div class="row" style="margin-top:6px"><span class="k">RAM</span><span class="v" id="ramV">—</span></div>
+    <canvas class="mini" id="ramGraph"></canvas>
+    <div class="row" style="margin-top:6px"><span class="k">GPU / VRAM</span><span class="v" id="gpuV">n/a</span></div>
+    <div class="row"><span class="k">Net Latency</span><span class="v" id="latV">— ms</span></div>
+  </section>
+
+  <!-- DEVICES -->
+  <section class="panel">
+    <h2>Devices</h2>
+    <div class="row"><span class="dot" id="lapDot" style="background:#555"></span>Laptop (primary)</div>
+    <div class="row"><span class="dot" id="mobDot" style="background:#555"></span>Mobile (companion)</div>
+    <ul id="devList"></ul>
+    <div class="row k" style="margin-top:6px">Event bus tail:</div>
+    <ul id="busTail"></ul>
+  </section>
+</div>
+
+<script>
+const HUB=localStorage.getItem('hub')||'http://127.0.0.1:8766';
+localStorage.setItem('hub',HUB);
+const $=id=>document.getElementById(id);
+const cpuHist=[],ramHist=[],memHist=[];
+
+/* ---- identity orb (Phase 5 palette, orb-only rule) ---- */
+const oc=$('idOrb').getContext('2d');let ident='kookie';
+function drawOrb(t){
+  const W=220,H=220,CX=110,CY=110,R=78;
+  oc.clearRect(0,0,W,H);
+  const pal=ident==='kookie'?{core:[234,252,255],main:[47,196,255]}:
+                             {core:[178,128,255],main:[139,0,255]};
+  const pulse=1+Math.sin(t/450)*.04;
+  const g=oc.createRadialGradient(CX,CY,0,CX,CY,R*pulse);
+  g.addColorStop(0,`rgba(${pal.core},.95)`);
+  g.addColorStop(.32,`rgba(${pal.main},${.55})`);
+  g.addColorStop(.75,`rgba(${pal.main},.12)`);
+  g.addColorStop(1,'rgba(0,0,0,0)');
+  oc.fillStyle=g;oc.beginPath();oc.arc(CX,CY,R*pulse,0,7);oc.fill();
+  for(let i=0;i<70;i++){const a=i*.9+t/2600,r=R*(.55+((i*37)%40)/100);
+    oc.fillStyle=`rgba(${pal.main},${.25+.2*Math.sin(i)})`;
+    oc.fillRect(CX+Math.cos(a)*r,CY+Math.sin(a)*r,1.6,1.6);}
+  requestAnimationFrame(drawOrb);
+}
+requestAnimationFrame(drawOrb);
+
+function graph(cv,arr,max,color){
+  const c=cv.getContext('2d'),W=cv.width=cv.clientWidth*2,H=cv.height=88;
+  c.clearRect(0,0,W,H);if(arr.length<2)return;
+  c.beginPath();
+  arr.forEach((v,i)=>{const x=i/(arr.length-1)*W,y=H-Math.min(v/max,1)*(H-6)-3;
+    i?c.lineTo(x,y):c.moveTo(x,y);});
+  c.strokeStyle=color;c.lineWidth=2;c.stroke();
+}
+
+function fmtTs(ts){return ts?new Date(ts).toLocaleTimeString():'—';}
+
+async function poll(){
+  try{
+    const s=await(await fetch(HUB+'/observatory/summary')).json();
+    /* MAIN */
+    ident=s.identity.active;
+    document.body.classList.toggle('ken',ident==='kenpachi');
+    $('identity').textContent=ident.toUpperCase();
+    $('orbState').textContent=s.identity.orb_state;
+    $('health').innerHTML='<span class="dot ok"></span>NOMINAL';
+    /* ROUTER */
+    $('curModel').textContent=s.router.gemini_ready?'gemini-flash (primary)':'unavailable';
+    $('ollama').textContent=s.router.ollama_model?`● ${s.router.ollama_model}`:'○ offline';
+    $('chain').innerHTML=s.router.chain.map(c=>`<span class="pill">${c}</span>`).join('→');
+    $('creds').textContent=s.router.credentials_present.join(', ')||'none';
+    const re=[...s.events].reverse().find(e=>e.kind==='ROUTER_RESULT');
+    $('lastRouter').textContent=re?`${re.payload.provider} @ ${fmtTs(re.ts)}${re.payload.fell_back?' (fallback)':''}`:'—';
+    /* AGENTS */
+    const ready=s.agents.pool.filter(a=>a.status==='READY').length;
+    $('agentBars').innerHTML=s.agents.pool.slice(0,6).map(a=>{
+      const pct=a.status==='READY'?100:(a.status.startsWith('ERROR')?0:60);
+      return `<div class="row"><span class="k">${a.name}</span><span class="v ${a.status==='READY'?'ok':'bad'}">${a.status}</span></div>
+              <div class="bar"><i style="width:${pct}%"></i></div>`;}).join('');
+    $('factory').innerHTML=s.agents.factory_creations.map(r=>
+      `<li>${r.name} <span class="k">${r.permission_level} · ${r.created_at||''}</span></li>`).join('')||'<li class="k">none yet</li>';
+    $('tasks').innerHTML=s.agents.recent_tasks.map(t=>
+      `<li class="${t.ok?'ok':'bad'}">${t.ok?'✓':'✗'} ${t.task}</li>`).join('')||'<li class="k">none</li>';
+    $('agErrs').innerHTML=s.agents.errors.map(e=>
+      `<li class="bad">✗ ${e.task} — ${e.detail}</li>`).join('')||'<li class="ok">clean</li>';
+    /* MEMORY */
+    const up=s.memory.user_preferences;
+    $('prefs').textContent=`${up.language||'?'} · ${up.timezone||'?'}`;
+    memHist.push(s.metrics.ram_used_gb||0);if(memHist.length>60)memHist.shift();
+    graph($('memGraph'),memHist,Math.max(...memHist,1),'#3ddc84');
+    /* SECURITY */
+    const tl=s.security.threat_level;
+    $('threat').textContent=tl.toUpperCase();
+    $('threat').className=tl==='high'?'bad':tl==='medium'?'warn':'ok';
+    $('fails').textContent=s.security.failed_logins_recent;
+    $('lockst').innerHTML=s.security.status.locked?
+      `<span class="bad">LOCKED (${s.security.status.unlock_in_s}s)</span>`:'<span class="ok">open</span>';
+    $('secEvents').innerHTML=s.security.events.slice().reverse().map(e=>
+      `<li class="${e.severity==='critical'||e.severity==='high'?'bad':e.severity==='warn'?'warn':''}">
+        [${e.severity}] ${e.kind} ${e.detail&&e.detail.ip?('· '+e.detail.ip):''} <span class="k">${e.ts}</span></li>`).join('')
+      ||'<li class="k">no events</li>';
+    /* PERF */
+    if(s.metrics.cpu_percent!==undefined){
+      cpuHist.push(s.metrics.cpu_percent);if(cpuHist.length>60)cpuHist.shift();
+      $('cpuV').textContent=Math.round(s.metrics.cpu_percent)+'%';
+      $('cpuBar').style.width=Math.round(s.metrics.cpu_percent)+'%';
+      graph($('cpuGraph'),cpuHist,100,'#2fc4ff');
+      ramHist.push(s.metrics.ram_percent||0);if(ramHist.length>60)ramHist.shift();
+      $('ramV').textContent=`${s.metrics.ram_used_gb}/${s.metrics.ram_total_gb} GB`;
+      graph($('ramGraph'),ramHist,100,'#a06cff');
+    }
+    /* DEVICES */
+    const kinds=k=>s.devices.filter(d=>d.kind===k);
+    const lap=kinds('laptop').length,mob=kinds('mobile').length;
+    $('lapDot').style.background=lap?'var(--ok)':'#555';
+    $('mobDot').style.background=mob?'var(--ok)':'#555';
+    $('devsync').textContent=`laptop ${lap?'●':'○'} · mobile ${mob?'●':'○'}`;
+    $('devList').innerHTML=s.devices.map(d=>
+      `<li>${d.kind} · sync ${fmtTs(d.last_seen)}</li>`).join('')||'<li class="k">no devices registered</li>';
+    $('busTail').innerHTML=s.events.slice().reverse().map(e=>
+      `<li>${e.kind} <span class="k">${fmtTs(e.ts)}</span></li>`).join('');
+    /* CONSISTENCY */
+    try{
+      const cc=await(await fetch(HUB+'/consistency/check')).json();
+      $('consistPill').innerHTML=cc.ok?'<span class="ok">✓ NO CONTRADICTIONS</span>'
+        :`<span class="bad">✗ ${cc.violations.length}</span>`;
+    }catch(e){}
+    $('updated').textContent='live · '+new Date().toLocaleTimeString();
+  }catch(e){
+    $('health').innerHTML='<span class="bad">ENGINE OFFLINE</span>';
+  }
+}
+poll();setInterval(poll,1000);
+</script>
+</body>
+</html>
