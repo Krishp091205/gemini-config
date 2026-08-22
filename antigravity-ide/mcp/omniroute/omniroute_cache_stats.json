@@ -1,0 +1,1 @@
+{"name":"omniroute_cache_stats","description":"Returns cache statistics including semantic cache hit rate, prompt cache metrics by provider, and idempotency layer stats.","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","description":"No parameters required","properties":{},"type":"object"}}

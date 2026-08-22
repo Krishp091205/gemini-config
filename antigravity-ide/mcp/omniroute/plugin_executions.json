@@ -1,0 +1,1 @@
+{"name":"plugin_executions","description":"View plugin execution metrics (from plugin_analytics table).","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"limit":{"default":20,"description":"Max results to return","maximum":100,"minimum":1,"type":"number"},"name":{"description":"Filter by plugin name","type":"string"}},"type":"object"}}

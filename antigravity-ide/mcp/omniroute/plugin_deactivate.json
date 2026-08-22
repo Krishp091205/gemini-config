@@ -1,0 +1,1 @@
+{"name":"plugin_deactivate","description":"Deactivate active plugin (unloads hooks from the request pipeline).","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"name":{"description":"Plugin name (kebab-case)","type":"string"}},"required":["name"],"type":"object"}}

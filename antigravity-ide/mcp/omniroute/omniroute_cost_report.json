@@ -1,0 +1,1 @@
+{"name":"omniroute_cost_report","description":"Generates cost report for specified period","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"period":{"default":"session","description":"Time period for the cost report","enum":["session","day","week","month"],"type":"string"}},"type":"object"}}

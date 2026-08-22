@@ -1,0 +1,1 @@
+{"name":"omniroute_get_health","description":"Returns OmniRoute health status including uptime, memory, circuit breakers, rate limits, and cache stats","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","description":"No parameters required","properties":{},"type":"object"}}

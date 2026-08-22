@@ -1,0 +1,1 @@
+{"name":"omniroute_list_combos","description":"Lists all configured combos (model chains) with strategies and optional metrics","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"includeMetrics":{"description":"Include request count, success rate, latency, and cost metrics per combo","type":"boolean"}},"type":"object"}}

@@ -1,0 +1,1 @@
+{"name":"obsidian_delete_note","description":"Permanently delete note from the Obsidian vault.","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"path":{"description":"Vault-relative path to the note to delete","minLength":1,"type":"string"}},"required":["path"],"type":"object"}}

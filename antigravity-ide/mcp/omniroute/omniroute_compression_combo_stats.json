@@ -1,0 +1,1 @@
+{"name":"omniroute_compression_combo_stats","description":"Get compression analytics grouped by engine and compression combo.","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"comboId":{"type":"string"},"since":{"enum":["24h","7d","30d","all"],"type":"string"}},"type":"object"}}

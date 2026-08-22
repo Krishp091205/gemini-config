@@ -1,0 +1,1 @@
+{"name":"omniroute_get_combo_metrics","description":"Returns detailed performance metrics for specific combo","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"comboId":{"description":"ID of the combo to get metrics for","type":"string"}},"required":["comboId"],"type":"object"}}

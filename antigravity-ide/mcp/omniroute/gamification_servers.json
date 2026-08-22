@@ -1,0 +1,1 @@
+{"name":"gamification_servers","description":"List connected community servers.","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{},"type":"object"}}

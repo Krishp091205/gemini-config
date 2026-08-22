@@ -1,0 +1,1 @@
+{"name":"gamification_rank","description":"Get rank for an API key in leaderboard scope.","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"apiKeyId":{"type":"string"},"scope":{"default":"global","enum":["global","weekly","monthly","tokens_shared"],"type":"string"}},"required":["apiKeyId"],"type":"object"}}

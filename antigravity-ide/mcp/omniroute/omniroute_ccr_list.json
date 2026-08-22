@@ -1,0 +1,1 @@
+{"name":"omniroute_ccr_list","description":"List paginated metadata for CCR blocks owned by current caller.","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"limit":{"maximum":100,"minimum":1,"type":"integer"},"offset":{"maximum":9007199254740991,"minimum":0,"type":"integer"}},"type":"object"}}

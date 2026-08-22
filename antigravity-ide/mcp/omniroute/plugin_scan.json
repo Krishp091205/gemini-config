@@ -1,0 +1,1 @@
+{"name":"plugin_scan","description":"Scan plugin directory for new plugins and sync with DB.","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{},"type":"object"}}

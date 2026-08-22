@@ -1,0 +1,1 @@
+{"name":"obsidian_open_file","description":"Open file in Obsidian. If file exists it opens in editor; if not, it creates new file.","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"path":{"description":"Vault-relative path to the file to open","minLength":1,"type":"string"}},"required":["path"],"type":"object"}}

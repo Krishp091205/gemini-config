@@ -1,0 +1,1 @@
+{"name":"omniroute_skills_enable","description":"Enable or disable specific skill by ID","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"apiKeyId":{"type":"string"},"enabled":{"type":"boolean"},"skillId":{"type":"string"}},"required":["apiKeyId","skillId","enabled"],"type":"object"}}

@@ -1,0 +1,1 @@
+{"name":"omniroute_get_provider_metrics","description":"Returns detailed metrics for specific provider including latency percentiles and circuit breaker state","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"provider":{"description":"Provider name (e.g., 'claude', 'antigravity', 'codex')","type":"string"}},"required":["provider"],"type":"object"}}

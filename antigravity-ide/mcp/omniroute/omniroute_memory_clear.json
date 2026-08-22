@@ -1,0 +1,1 @@
+{"name":"omniroute_memory_clear","description":"Clear memories for an API key, optionally filtered by type or age","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"apiKeyId":{"type":"string"},"olderThan":{"type":"string"},"type":{"enum":["factual","episodic","procedural","semantic"],"type":"string"}},"required":["apiKeyId"],"type":"object"}}

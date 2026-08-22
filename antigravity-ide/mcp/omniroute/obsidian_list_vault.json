@@ -1,0 +1,1 @@
+{"name":"obsidian_list_vault","description":"List files and directories in the Obsidian vault. Returns tree of file/folder entries.","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"path":{"default":"","description":"Vault-relative directory path to list (empty for root)","type":"string"}},"type":"object"}}

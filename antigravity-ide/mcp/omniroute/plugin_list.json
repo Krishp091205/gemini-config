@@ -1,0 +1,1 @@
+{"name":"plugin_list","description":"List all installed plugins with their status, hooks, and metadata.","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"status":{"description":"Filter by plugin status","enum":["installed","active","inactive","error"],"type":"string"}},"type":"object"}}

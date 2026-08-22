@@ -1,0 +1,1 @@
+{"name":"omniroute_explain_route","description":"Explains why request was routed to specific provider, showing scoring factors and fallbacks","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"requestId":{"description":"Request ID from the X-Request-Id header","type":"string"}},"required":["requestId"],"type":"object"}}

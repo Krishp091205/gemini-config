@@ -1,0 +1,1 @@
+{"name":"gamification_profile","description":"Get XP, level, and badges for an API key.","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"apiKeyId":{"type":"string"}},"required":["apiKeyId"],"type":"object"}}

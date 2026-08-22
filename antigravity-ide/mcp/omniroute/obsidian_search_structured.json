@@ -1,0 +1,1 @@
+{"name":"obsidian_search_structured","description":"Search Obsidian vault using a JSON Logic expression for complex queries (and, or, regex, path filters, etc.).","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"jsonLogic":{"description":"JSON Logic expression for the search query"}},"required":["jsonLogic"],"type":"object"}}

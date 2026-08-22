@@ -1,0 +1,1 @@
+{"name":"plugin_install","description":"Install plugin from local directory path.","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"path":{"description":"Absolute path to the plugin directory containing plugin.json","type":"string"}},"required":["path"],"type":"object"}}

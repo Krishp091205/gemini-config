@@ -1,0 +1,1 @@
+{"name":"omniroute_db_health_check","description":"Diagnoses or repairs OmniRoute database drift, including broken combo references and orphan quota/domain rows","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"autoRepair":{"description":"When true, runs the database auto-repair flow before returning the result","type":"boolean"}},"type":"object"}}

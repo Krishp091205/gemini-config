@@ -1,0 +1,1 @@
+{"name":"obsidian_list_commands","description":"List all available Obsidian commands with their IDs and names. Use IDs with obsidian_execute_command.","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{},"type":"object"}}

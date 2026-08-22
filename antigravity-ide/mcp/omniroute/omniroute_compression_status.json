@@ -1,0 +1,1 @@
+{"name":"omniroute_compression_status","description":"Returns current compression configuration, strategy, analytics summary (requests compressed, tokens saved, avg ratio), and provider-aware cache statistics.","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","description":"No parameters required","properties":{},"type":"object"}}

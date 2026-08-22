@@ -1,0 +1,1 @@
+{"name":"obsidian_get_note_metadata","description":"Get metadata (frontmatter, tags, links, char/word count) for note without reading its full content.","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"path":{"description":"Vault-relative path to the note","minLength":1,"type":"string"}},"required":["path"],"type":"object"}}

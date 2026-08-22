@@ -1,0 +1,1 @@
+{"name":"gamification_badges","description":"List all badge definitions or earned badges for an API key.","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"apiKeyId":{"type":"string"},"category":{"type":"string"}},"type":"object"}}

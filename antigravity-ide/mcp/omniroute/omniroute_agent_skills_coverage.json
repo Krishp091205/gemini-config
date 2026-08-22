@@ -1,0 +1,1 @@
+{"name":"omniroute_agent_skills_coverage","description":"Returns current SKILL.md coverage stats: how many of the 22 API skills and 20 CLI skills have generated SKILL.md files on filesystem vs catalog total.","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{},"type":"object"}}

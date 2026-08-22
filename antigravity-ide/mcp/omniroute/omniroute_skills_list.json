@@ -1,0 +1,1 @@
+{"name":"omniroute_skills_list","description":"List all registered skills with optional filtering by API key or name","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"apiKeyId":{"type":"string"},"enabled":{"type":"boolean"},"name":{"type":"string"}},"type":"object"}}

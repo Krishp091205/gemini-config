@@ -1,0 +1,1 @@
+{"name":"local_corpus_status","description":"Show whether read-only local corpus is configured and summarize its in-memory index without exposing absolute root path.","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","additionalProperties":false,"properties":{},"type":"object"}}

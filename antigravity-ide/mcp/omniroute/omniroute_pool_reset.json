@@ -1,0 +1,1 @@
+{"name":"omniroute_pool_reset","description":"Shuts down and removes all sessions for provider's pool. New pool will be created automatically on next request.","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"provider":{"description":"Provider name (e.g. 'pollinations')","type":"string"}},"required":["provider"],"type":"object"}}

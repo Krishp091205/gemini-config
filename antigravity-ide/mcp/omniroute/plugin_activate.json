@@ -1,0 +1,1 @@
+{"name":"plugin_activate","description":"Activate installed plugin (loads hooks into the request pipeline).","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"name":{"description":"Plugin name (kebab-case)","type":"string"}},"required":["name"],"type":"object"}}

@@ -1,0 +1,1 @@
+{"name":"omniroute_skills_executions","description":"List recent skill execution history","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"apiKeyId":{"type":"string"},"limit":{"exclusiveMinimum":0,"maximum":100,"type":"integer"}},"type":"object"}}

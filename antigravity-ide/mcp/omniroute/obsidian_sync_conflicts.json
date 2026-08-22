@@ -1,0 +1,1 @@
+{"name":"obsidian_sync_conflicts","description":"List unresolved sync conflicts. Each conflict shows file path, conflict file path, and when it was detected. Requires sync auth token to be configured in OmniRoute settings.","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{},"type":"object"}}

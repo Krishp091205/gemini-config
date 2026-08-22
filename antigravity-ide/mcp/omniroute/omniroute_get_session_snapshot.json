@@ -1,0 +1,1 @@
+{"name":"omniroute_get_session_snapshot","description":"Returns full snapshot of current working session: cost, tokens, top models, errors, budget status","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","description":"No parameters required","properties":{},"type":"object"}}

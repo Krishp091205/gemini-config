@@ -1,0 +1,1 @@
+{"name":"plugin_uninstall","description":"Uninstall a plugin (deactivates, removes files, removes from DB).","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"name":{"description":"Plugin name (kebab-case)","type":"string"}},"required":["name"],"type":"object"}}

@@ -1,0 +1,1 @@
+{"name":"notion_get_database","description":"Get metadata and schema of a Notion database by its ID.","parameters":{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"databaseId":{"description":"Notion database ID (32-char hex or UUID)","minLength":1,"type":"string"}},"required":["databaseId"],"type":"object"}}
