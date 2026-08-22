@@ -10,10 +10,94 @@ const sh = cmd => new Promise(res => exec(cmd, { timeout: 15000 }, (e, so, se) =
 
 const APPS = {
   notepad: 'notepad', calculator: 'calc', calc: 'calc', chrome: 'chrome',
-  edge: 'msedge', explorer: 'explorer', 'file explorer': 'explorer',
+  edge: 'msedge', explorer: 'explorer', 'file explorer': 'explorer', files: 'explorer',
   paint: 'mspaint', cmd: 'cmd', 'command prompt': 'cmd',
-  settings: 'start ms-settings:', 'task manager': 'taskmgr'
+  settings: 'start ms-settings:', 'task manager': 'taskmgr',
+  spotify: 'spotify', discord: 'discord', telegram: 'telegram', whatsapp: 'whatsapp',
+  steam: 'steam', epic: 'com.epicgames.launcher://', 'epic games': 'com.epicgames.launcher://',
+  code: 'code', vscode: 'code', 'vs code': 'code',
+  word: 'winword', excel: 'excel', powerpoint: 'powerpnt', outlook: 'outlook',
+  onenote: 'onenote', teams: 'teams',
+  'control panel': 'control', 'device manager': 'devmgmt.msc',
+  'disk management': 'diskmgmt.msc', services: 'services.msc',
+  downloads: '%USERPROFILE%\\Downloads', documents: '%USERPROFILE%\\Documents',
+  pictures: '%USERPROFILE%\\Pictures', videos: '%USERPROFILE%\\Videos',
+  music: '%USERPROFILE%\\Music', desktop: '%USERPROFILE%\\Desktop'
 };
+
+const SITES = {
+  youtube: 'https://www.youtube.com', yt: 'https://www.youtube.com',
+  google: 'https://www.google.com', gmail: 'https://mail.google.com',
+  mail: 'https://mail.google.com', github: 'https://github.com',
+  chatgpt: 'https://chatgpt.com', gpt: 'https://chatgpt.com',
+  gemini: 'https://gemini.google.com', maps: 'https://maps.google.com',
+  drive: 'https://drive.google.com', reddit: 'https://www.reddit.com',
+  netflix: 'https://www.netflix.com', primevideo: 'https://www.primevideo.com',
+  hotstar: 'https://www.hotstar.com', amazon: 'https://www.amazon.in',
+  flipkart: 'https://www.flipkart.com', stackoverflow: 'https://stackoverflow.com',
+  linkedin: 'https://www.linkedin.com', instagram: 'https://www.instagram.com',
+  twitter: 'https://x.com', x: 'https://x.com', whatsappweb: 'https://web.whatsapp.com'
+};
+
+function resolveTarget(raw) {
+  const t = raw.trim().toLowerCase().replace(/\.$/, '');
+  if (APPS[t]) return { kind: 'app', value: APPS[t] };
+  if (SITES[t]) return { kind: 'site', value: SITES[t] };
+  for (const [k, v] of Object.entries(APPS)) {
+    if (t.includes(k)) return { kind: 'app', value: v };
+  }
+  for (const [k, v] of Object.entries(SITES)) {
+    if (t.includes(k)) return { kind: 'site', value: v };
+  }
+  return null;
+}
+
+async function intent(arg) {
+  const text = String(arg || '').trim();
+  const low = text.toLowerCase();
+  if (!text) return { ok: false, msg: 'Empty command' };
+
+  if (/^(open|launch|start|run|khol|kholo)\b/.test(low)) {
+    const target = resolveTarget(text.replace(/^(open|launch|start|run|khol|kholo)\s+/i, ''));
+    if (!target) return { ok: false, msg: `I don't know how to open ${text.replace(/^\w+\s+/, '')}` };
+    if (target.kind === 'site') await sh(`start "" "${target.value}"`);
+    else await sh(`start "" ${target.value}`);
+    return { ok: true, msg: `Opening ${text.replace(/^(open|launch|start|run|khol|kholo)\s+/i, '')}` };
+  }
+  if (/^(search|google)\b/.test(low)) {
+    const q = text.replace(/^(search|google)(\s+for)?\s+/i, '');
+    await sh(`start "" "https://www.google.com/search?q=${encodeURIComponent(q)}"`);
+    return { ok: true, msg: `Searching for ${q}` };
+  }
+  if (/^(play|watch)\b/.test(low)) {
+    const q = text.replace(/^(play|watch)(\s+some)?\s+/i, '');
+    await sh(`start "" "https://www.youtube.com/results?search_query=${encodeURIComponent(q)}"`);
+    return { ok: true, msg: `Playing ${q} on YouTube` };
+  }
+  if (/volume (up|down)|mute|unmute/.test(low)) {
+    if (/up/.test(low)) return run('volup');
+    if (/down/.test(low)) return run('voldown');
+    return run('mute');
+  }
+  if (/play.?pause|pause (the )?music|resume/.test(low)) return run('playpause');
+  if (/screenshot|screen shot/.test(low)) return run('screenshot');
+  if (/battery/.test(low)) return run('battery');
+  if (/what.*time|current time|^time$/.test(low)) return run('time');
+  if (/(what|which).*(day|date)|today.*date|^date$/.test(low)) return run('date');
+  if (/system|cpu|ram|memory|performance|scan/.test(low)) return run('sysinfo');
+  if (/^lock\b|lock (the )?(laptop|pc|computer)/.test(low)) return run('lock');
+  if (/\bsleep\b/.test(low)) return run('sleep');
+  if (/shut ?down|power off/.test(low)) return arg === 'confirm' ? run('shutdown', 'confirm') : { ok: false, confirm: true, msg: 'Say: confirm shutdown.' };
+
+  const target = resolveTarget(text);
+  if (target) {
+    if (target.kind === 'site') await sh(`start "" "${target.value}"`);
+    else await sh(`start "" ${target.value}`);
+    return { ok: true, msg: `Opening ${text}` };
+  }
+  return { ok: false, msg: `I don't know how to do "${text}" yet` };
+}
+
 
 function sendKeys(ch, times) {
   return sh(PS(`$w=New-Object -ComObject WScript.Shell; 1..${times} | %%{ $w.SendKeys([char]${ch}); start-sleep -m 30 }`));
@@ -22,6 +106,7 @@ function sendKeys(ch, times) {
 async function run(action, arg) {
   switch (action) {
     case 'ping': return { ok: true, msg: 'KOOKIE bridge online' };
+    case 'intent': return intent(arg);
     case 'open': {
       const a = APPS[arg];
       if (!a) return { ok: false, msg: `I don't know how to open ${arg}` };

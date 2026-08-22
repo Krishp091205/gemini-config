@@ -1,7 +1,0 @@
-{
-  "mcpServers": {
-    "kookie": {
-      "serverUrl": "http://localhost:20128/mcp"
-    }
-  }
-}
